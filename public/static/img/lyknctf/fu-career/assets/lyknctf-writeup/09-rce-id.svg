@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720">
-  <rect width="1200" height="720" fill="#ffffff"/>
-  <rect x="0" y="0" width="1200" height="58" fill="#2b2d36"/>
-  <text x="40" y="38" fill="#e5e7eb" font-family="Arial" font-size="20">/uploads/shell2.php?c=id</text>
-  <text x="30" y="105" fill="#000000" font-family="Georgia, serif" font-size="28">1 1 uid=33(www-data) gid=33(www-data) groups=33(www-data) 4 5 6 7 8 9</text>
-  <rect x="30" y="170" width="980" height="80" rx="10" fill="#ecfdf5" stroke="#22c55e"/>
-  <text x="60" y="220" fill="#166534" font-family="Arial" font-size="24" font-weight="700">RCE confirmed as www-data</text>
-</svg>
-

@@ -1,73 +1,59 @@
-# Hoang Ngoc Lam - Offensive Security Portfolio
+# Hoang Ngoc Lam — Offensive Security Portfolio
 
-Portfolio/blog tĩnh bằng tiếng Việt, tập trung vào Pentest, Web Application
-Security, API Security và CTF writeups. Dự án hiện có 17 bài thuộc INE CTF,
-LYKN CTF và V1T CTF.
+Portfolio/blog CTF bằng tiếng Việt, triển khai dưới dạng website tĩnh thuần trên
+GitHub Pages. Repository không cần Node.js, framework, database hay bước build.
 
-## Chạy tại máy
-
-Yêu cầu Node.js 22 trở lên.
-
-```bash
-npm ci
-npm run dev
-```
-
-Build kiểm tra:
-
-```bash
-npm run build
-```
-
-Tạo artifact tĩnh cho GitHub Pages:
-
-```bash
-npm run build:pages
-```
-
-## Cấu trúc nội dung
+## Cấu trúc
 
 ```text
-content/
-  writeups/
-    manifest.json
-    ine/<slug>/index.md
-    lyknctf/<slug>/index.md
-    v1t/<slug>/index.md
-public/
-  static/
-    img/<event>/<slug>/
-    css/writeup.css
-scripts/
-  generate-writeups.mjs
-  prepare-github-pages.mjs
+index.html                         # Trang chủ
+.nojekyll                          # Yêu cầu GitHub phục vụ file tĩnh trực tiếp
+og.png                             # Ảnh chia sẻ mạng xã hội
+static/
+  css/
+    home.css                       # Giao diện trang chủ
+    writeup.css                    # Giao diện bài viết
+  js/
+    home.js                        # Tìm kiếm và lọc writeup
+  img/
+    achievements/                  # Ảnh thành tích
+    <event>/<challenge>/           # Ảnh riêng của từng bài
+writeups/
+  index.json                       # Danh mục bài viết
+  ine/<challenge>/index.html
+  lyknctf/<challenge>/index.html
+  v1t/<challenge>/index.html
 ```
 
-`content/writeups/manifest.json` là nguồn metadata duy nhất cho trang chủ và
-bộ tạo trang bài viết.
+## Xem tại máy
+
+Có thể mở trực tiếp `index.html`. Để kiểm tra đường dẫn giống GitHub Pages hơn:
+
+```bash
+python -m http.server 8000
+```
+
+Sau đó truy cập `http://localhost:8000`.
+
+## Đưa lên GitHub Pages
+
+1. Tạo repository tên `HoangLam1337.github.io`.
+2. Push toàn bộ dự án lên nhánh `main`.
+3. Vào **Settings → Pages**.
+4. Chọn **Deploy from a branch**, nhánh **main**, thư mục **/(root)**.
+5. Website sẽ có địa chỉ `https://hoanglam1337.github.io/`.
+
+Không cần GitHub Actions. GitHub Pages đọc trực tiếp `index.html` ở thư mục gốc.
 
 ## Thêm writeup mới
 
-1. Tạo `content/writeups/<event>/<slug>/index.md`.
-2. Đặt ảnh vào thư mục `images/` hoặc `assets/` ngay cạnh `index.md`.
-3. Thêm một object tương ứng vào `content/writeups/manifest.json`.
-4. Chạy `npm run content:build` để sinh trang HTML và copy ảnh sang
-   `public/static/img/<event>/<slug>/`.
-5. Chạy `npm run build` trước khi commit.
+1. Sao chép một thư mục bài viết gần giống trong
+   `writeups/<event>/<challenge>/`.
+2. Sửa nội dung trong `index.html`.
+3. Đặt ảnh vào `static/img/<event>/<challenge>/` và dùng đường dẫn tương đối
+   `../../../static/img/<event>/<challenge>/<ten-anh>`.
+4. Thêm thẻ bài viết tương ứng vào phần `#writeups` của `index.html`.
+5. Cập nhật `writeups/index.json` nếu muốn giữ danh mục máy đọc được.
 
-Markdown hỗ trợ heading, bảng, blockquote, code fence, ảnh và link. Không đặt
-secret thật hoặc dữ liệu chưa được phép công khai trong writeup.
-
-Tư liệu gốc được gom cục bộ vào `source-materials/` và được Git bỏ qua; nội dung
-đã chuẩn hóa để xuất bản nằm trong `content/writeups/`.
-
-## GitHub Pages
-
-Workflow `.github/workflows/deploy-pages.yml` tự build và deploy khi có commit
-được push lên nhánh `main`. Trong phần Settings > Pages của repository, chọn
-nguồn `GitHub Actions`.
-
-## Ghi nhận tác giả
-
-Các bài V1T trong kho tư liệu gốc mang tác giả `tungdlm99`; website giữ ghi
-nhận này rõ ràng và không gán quyền tác giả cho hồ sơ cá nhân.
+Các writeup chỉ mô tả thử nghiệm trong CTF/lab được cấp quyền. Kho V1T giữ ghi
+nhận tác giả gốc `tungdlm99`.

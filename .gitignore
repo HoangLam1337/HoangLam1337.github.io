@@ -1,46 +1,28 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-
-# dependencies
-/node_modules
-/.pnp
-.pnp.*
-.yarn/*
-!.yarn/patches
-!.yarn/plugins
-!.yarn/releases
-!.yarn/versions
-
-# testing
-/coverage
-
-# next.js
-/.next/
-/.vinext/
-/out/
-
-# misc
 .DS_Store
-*.pem
+Thumbs.db
+.idea/
+.vscode/
 
-# debug
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-.pnpm-debug.log*
-
-# env files (can opt-in for committing if needed)
-.env*
-
-# vercel
-.vercel
-
-# typescript
-next-env.d.ts
-/dist/
-/pages-dist/
-/.work/
-/tmp/
-/source-materials/
+# Legacy source/build files kept locally for recovery, not published to GitHub.
+/.github/
+/.openai/
+/.vinext/
 /.wrangler/
-/outputs/
-/work/
+/app/
+/build/
+/content/
+/dist/
+/node_modules/
+/pages-dist/
+/public/
+/scripts/
+/source-materials/
+/tests/
+/worker/
+/eslint.config.mjs
+/next.config.ts
+/package-lock.json
+/package.json
+/postcss.config.mjs
+/tsconfig.json
+/vite.config.ts
