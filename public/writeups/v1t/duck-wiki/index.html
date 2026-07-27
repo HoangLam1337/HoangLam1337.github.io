@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#090b0b">
+  <title>Duck Wiki | Hoang Ngoc Lam</title>
+  <meta name="description" content="Stored XSS trong Wiki.js qua Vue scoped-slot SSTI, kết hợp ModSecurity CRS bypass để lấy dữ liệu localStorage của bot.">
+  <link rel="stylesheet" href="../../../static/css/writeup.css">
+</head>
+<body>
+  <div class="noise" aria-hidden="true"></div>
+  <header class="article-header">
+    <a class="brand" href="../../../">HL<span>//</span>SEC</a>
+    <a class="back-link" href="../../../#writeups">← Tất cả writeup</a>
+  </header>
+  <main>
+    <section class="article-hero">
+      <div class="article-kicker"><span>V1T CTF 2026</span><span>Web</span></div>
+      <h1>Duck Wiki</h1>
+      <p class="article-summary">Stored XSS trong Wiki.js qua Vue scoped-slot SSTI, kết hợp ModSecurity CRS bypass để lấy dữ liệu localStorage của bot.</p>
+      <div class="article-meta">
+        <span>2026-06-28</span>
+        <span>7 phút</span>
+        <span>Hard</span>
+        <span>Tài liệu nhóm</span>
+      </div>
+      <div class="skill-tags"><span>Stored XSS</span><span>Vue SSTI</span><span>CSP/WAF bypass</span><span>Bot</span></div>
+    </section>
+    <div class="source-note"><strong>Ghi nhận tác giả gốc:</strong> tungdlm99. Đây là tài liệu nhóm được biên tập lại bằng tiếng Việt; hồ sơ không nhận quyền tác giả thay cho nguồn gốc.</div>
+    <div class="article-layout">
+      <article class="writeup-body"><blockquote>
+<p><strong>Ghi nhận nguồn:</strong> bài gốc trong kho tư liệu mang tác giả <code>tungdlm99</code>. Bản tiếng Việt này là phần biên tập tóm lược cho kho kiến thức của đội.</p>
+</blockquote>
+<h2 id="pham-vi-va-muc-tieu">Phạm vi và mục tiêu</h2>
+<p>Challenge yêu cầu tạo nội dung wiki được bot đặc quyền truy cập và lấy dữ liệu lưu trong <code>localStorage</code>. Bề mặt chính là pipeline Markdown → HTML sanitizer → Vue runtime template.</p>
+<h2 id="tom-tat-chuoi-khai-thac">Tóm tắt chuỗi khai thác</h2>
+<pre><code class="language-text">Nội dung wiki do người dùng kiểm soát
+  → DOMPurify giữ lại cấu trúc Vue nguy hiểm
+  → scoped-slot destructuring default tạo expression primitive
+  → incremental ModSecurity CRS bypass
+  → JavaScript chạy trong origin của bot
+  → exfiltrate localStorage flag
+</code></pre>
+<h2 id="phan-tich-ky-thuat">Phân tích kỹ thuật</h2>
+<p>DOMPurify xử lý HTML nhưng không hiểu toàn bộ ngữ nghĩa của Vue template. Một cấu trúc vô hại ở tầng HTML có thể trở thành biểu thức thực thi khi Vue compile lại. Primitive quan trọng nằm ở giá trị mặc định trong destructuring của scoped slot.</p>
+<p>Payload cuối phải vượt qua thêm ModSecurity CRS. Thay vì tìm một chuỗi “ma thuật”, quá trình hiệu quả là thu nhỏ biểu thức, xác định token nào kích hoạt rule, rồi xây lại payload theo từng phần. Việc tách sanitizer bypass khỏi WAF bypass giúp xác định đúng lớp đang chặn.</p>
+<h2 id="tac-dong">Tác động</h2>
+<ul>
+<li>Stored XSS trong origin tin cậy.</li>
+<li>Đọc dữ liệu phía client của tài khoản bot.</li>
+<li>Biến bot review thành kênh thực thi đặc quyền.</li>
+</ul>
+<h2 id="khuyen-nghi-phong-thu">Khuyến nghị phòng thủ</h2>
+<ul>
+<li>Không compile template Vue từ nội dung người dùng.</li>
+<li>Dùng renderer tĩnh và allowlist tag/attribute theo ngữ cảnh.</li>
+<li>Không lưu secret trong <code>localStorage</code>.</li>
+<li>Cô lập bot bằng origin và tài khoản không chứa dữ liệu nhạy cảm.</li>
+</ul>
+<h2 id="bai-hoc">Bài học</h2>
+<p>Sanitizer chỉ an toàn trong đúng ngữ cảnh mà nó hiểu. Khi output được chuyển sang một interpreter khác, phải threat-model lại từ đầu.</p>
+</article>
+      <nav class="article-toc" aria-label="Mục lục">
+    <p class="toc-eyebrow">Mục lục bài viết</p>
+    <ol>
+      <li class="toc-level-2"><a href="#pham-vi-va-muc-tieu">Phạm vi và mục tiêu</a></li><li class="toc-level-2"><a href="#tom-tat-chuoi-khai-thac">Tóm tắt chuỗi khai thác</a></li><li class="toc-level-2"><a href="#phan-tich-ky-thuat">Phân tích kỹ thuật</a></li><li class="toc-level-2"><a href="#tac-dong">Tác động</a></li><li class="toc-level-2"><a href="#khuyen-nghi-phong-thu">Khuyến nghị phòng thủ</a></li><li class="toc-level-2"><a href="#bai-hoc">Bài học</a></li>
+    </ol>
+  </nav>
+    </div>
+    <aside class="scope-note">
+      <strong>Phạm vi đạo đức.</strong>
+      Nội dung mô tả kỹ thuật trong môi trường CTF/lab được cấp quyền. Không áp dụng lên hệ thống thực khi chưa có sự cho phép rõ ràng.
+    </aside>
+  </main>
+  <footer>
+    <p>Hoang Ngoc Lam · Web Application Security · Offensive Security</p>
+    <a href="mailto:lamnhoang7805@gmail.com">lamnhoang7805@gmail.com</a>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720">
+  <rect width="1200" height="720" fill="#111827"/>
+  <rect x="80" y="70" width="1040" height="580" rx="14" fill="#020617" stroke="#334155"/>
+  <rect x="80" y="70" width="1040" height="48" rx="14" fill="#1f2937"/>
+  <text x="110" y="102" fill="#cbd5e1" font-family="Consolas, monospace" font-size="20">PowerShell - enum_hr.py</text>
+  <text x="110" y="170" fill="#94a3b8" font-family="Consolas, monospace" font-size="24">PS&gt; python enum_hr.py</text>
+  <text x="110" y="220" fill="#f87171" font-family="Consolas, monospace" font-size="24">[-] admin</text>
+  <text x="110" y="260" fill="#f87171" font-family="Consolas, monospace" font-size="24">[-] lan.nt.hr</text>
+  <text x="110" y="300" fill="#f87171" font-family="Consolas, monospace" font-size="24">[-] hr</text>
+  <text x="110" y="340" fill="#f87171" font-family="Consolas, monospace" font-size="24">[-] hr.admin</text>
+  <text x="110" y="390" fill="#34d399" font-family="Consolas, monospace" font-size="24">[+] valid username: candidate.demo -&gt; reset.php?username=candidate.demo</text>
+  <text x="110" y="460" fill="#eab308" font-family="Consolas, monospace" font-size="22">Finding: candidate.demo exists, but this is only Applicant.</text>
+</svg>
+

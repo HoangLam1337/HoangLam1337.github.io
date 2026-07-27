@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#090b0b">
+  <title>B1tsy Ducky | Hoang Ngoc Lam</title>
+  <meta name="description" content="Reverse contract giữa game Bitsy và Go-WASM, khôi phục chính xác ba đầu vào để sinh khóa AES-GCM và giải mã flag.">
+  <link rel="stylesheet" href="../../../static/css/writeup.css">
+</head>
+<body>
+  <div class="noise" aria-hidden="true"></div>
+  <header class="article-header">
+    <a class="brand" href="../../../">HL<span>//</span>SEC</a>
+    <a class="back-link" href="../../../#writeups">← Tất cả writeup</a>
+  </header>
+  <main>
+    <section class="article-hero">
+      <div class="article-kicker"><span>V1T CTF 2026</span><span>Web / Reverse</span></div>
+      <h1>B1tsy Ducky</h1>
+      <p class="article-summary">Reverse contract giữa game Bitsy và Go-WASM, khôi phục chính xác ba đầu vào để sinh khóa AES-GCM và giải mã flag.</p>
+      <div class="article-meta">
+        <span>2026-06-28</span>
+        <span>8 phút</span>
+        <span>Hard</span>
+        <span>Tài liệu nhóm</span>
+      </div>
+      <div class="skill-tags"><span>WASM</span><span>Reverse engineering</span><span>AES-GCM</span><span>Bitsy</span></div>
+    </section>
+    <div class="source-note"><strong>Ghi nhận tác giả gốc:</strong> tungdlm99. Đây là tài liệu nhóm được biên tập lại bằng tiếng Việt; hồ sơ không nhận quyền tác giả thay cho nguồn gốc.</div>
+    <div class="article-layout">
+      <article class="writeup-body"><blockquote>
+<p><strong>Ghi nhận nguồn:</strong> bài gốc trong kho tư liệu mang tác giả <code>tungdlm99</code>. Bản tiếng Việt này là phần biên tập tóm lược cho kho kiến thức của đội.</p>
+</blockquote>
+<h2 id="pham-vi-va-muc-tieu">Phạm vi và mục tiêu</h2>
+<p>Một game Bitsy tải module Go-WASM để dẫn xuất khóa AES-GCM từ ba giá trị có nguồn gốc khác nhau trên trang. Mục tiêu là tái tạo chính xác chuỗi đầu vào mà module nhận.</p>
+<h2 id="tom-tat-chuoi-phan-tich">Tóm tắt chuỗi phân tích</h2>
+<pre><code class="language-text">Đọc call site JavaScript
+  → xác định hợp đồng 3 tham số
+  → khôi phục picked32
+  → suy ra referrer phía remote
+  → tái tạo room3Block đúng serializer
+  → lấy constants từ WASM
+  → derive key và AES-GCM decrypt
+</code></pre>
+<h2 id="phan-tich-ky-thuat">Phân tích kỹ thuật</h2>
+<p>Sai lầm dễ gặp là reverse toàn bộ binary trước khi hiểu interface. Call site JavaScript đã mô tả gần như đầy đủ “hợp đồng” của module: thứ tự tham số, kiểu dữ liệu và thời điểm chúng được lấy.</p>
+<p>Phần khó không phải AES-GCM mà là byte-for-byte compatibility. Referrer ở local khác môi trường challenge; block dữ liệu trong game cần đúng format serializer; constants trong WASM phải được lấy đúng thứ tự. Chỉ một khác biệt encoding cũng làm tag xác thực thất bại.</p>
+<h2 id="tac-dong">Tác động</h2>
+<p>Challenge cho thấy crypto mạnh không bảo vệ được secret nếu toàn bộ key material và thuật toán dẫn xuất đều nằm phía client.</p>
+<h2 id="khuyen-nghi-phong-thu">Khuyến nghị phòng thủ</h2>
+<ul>
+<li>Không dùng dữ liệu phía client để bảo vệ secret có giá trị thật.</li>
+<li>Đưa quyết định cấp quyền và key material về server.</li>
+<li>Nếu cần WebAssembly, xem nó là obfuscation chứ không phải security boundary.</li>
+</ul>
+<h2 id="bai-hoc">Bài học</h2>
+<p>Trong reverse engineering, hãy reverse contract trước rồi mới reverse implementation. Cách này giảm đáng kể phạm vi cần phân tích.</p>
+</article>
+      <nav class="article-toc" aria-label="Mục lục">
+    <p class="toc-eyebrow">Mục lục bài viết</p>
+    <ol>
+      <li class="toc-level-2"><a href="#pham-vi-va-muc-tieu">Phạm vi và mục tiêu</a></li><li class="toc-level-2"><a href="#tom-tat-chuoi-phan-tich">Tóm tắt chuỗi phân tích</a></li><li class="toc-level-2"><a href="#phan-tich-ky-thuat">Phân tích kỹ thuật</a></li><li class="toc-level-2"><a href="#tac-dong">Tác động</a></li><li class="toc-level-2"><a href="#khuyen-nghi-phong-thu">Khuyến nghị phòng thủ</a></li><li class="toc-level-2"><a href="#bai-hoc">Bài học</a></li>
+    </ol>
+  </nav>
+    </div>
+    <aside class="scope-note">
+      <strong>Phạm vi đạo đức.</strong>
+      Nội dung mô tả kỹ thuật trong môi trường CTF/lab được cấp quyền. Không áp dụng lên hệ thống thực khi chưa có sự cho phép rõ ràng.
+    </aside>
+  </main>
+  <footer>
+    <p>Hoang Ngoc Lam · Web Application Security · Offensive Security</p>
+    <a href="mailto:lamnhoang7805@gmail.com">lamnhoang7805@gmail.com</a>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="420" viewBox="0 0 1280 420">
+  <defs>
+    <style>
+      .bg { fill: #0b1020; }
+      .box { fill: #111a2e; stroke: #26d9ff; stroke-width: 2; rx: 12; }
+      .warn { fill: #2a1721; stroke: #ff7a18; stroke-width: 2; rx: 12; }
+      .root { fill: #182719; stroke: #35d06f; stroke-width: 2; rx: 12; }
+      .title { fill: #ffffff; font: 700 24px Arial, sans-serif; }
+      .text { fill: #dbe7ff; font: 16px Arial, sans-serif; }
+      .small { fill: #9fb4d8; font: 14px Arial, sans-serif; }
+      .arrow { stroke: #ffffff; stroke-width: 3; marker-end: url(#arrow); }
+    </style>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#ffffff" />
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1280" height="420"/>
+
+  <text class="title" x="40" y="50">LYKNCTF - FU Career Attack Chain</text>
+  <text class="small" x="40" y="78">Default credential hint + OTP brute force + SQLi to RCE + SUID csvtool</text>
+
+  <rect class="box" x="40" y="130" width="185" height="105"/>
+  <text class="text" x="65" y="165">Recon</text>
+  <text class="small" x="65" y="194">Footer HR email</text>
+  <text class="small" x="65" y="216">username: hr.fehn</text>
+
+  <line class="arrow" x1="225" y1="182" x2="285" y2="182"/>
+
+  <rect class="warn" x="285" y="130" width="185" height="105"/>
+  <text class="text" x="310" y="165">Reset OTP</text>
+  <text class="small" x="310" y="194">4 digits</text>
+  <text class="small" x="310" y="216">no rate limit</text>
+
+  <line class="arrow" x1="470" y1="182" x2="530" y2="182"/>
+
+  <rect class="box" x="530" y="130" width="185" height="105"/>
+  <text class="text" x="555" y="165">Admin Panel</text>
+  <text class="small" x="555" y="194">part1 exposed</text>
+  <text class="small" x="555" y="216">preview.php</text>
+
+  <line class="arrow" x1="715" y1="182" x2="775" y2="182"/>
+
+  <rect class="warn" x="775" y="130" width="185" height="105"/>
+  <text class="text" x="800" y="165">SQL Injection</text>
+  <text class="small" x="800" y="194">cv_id raw query</text>
+  <text class="small" x="800" y="216">INTO OUTFILE</text>
+
+  <line class="arrow" x1="960" y1="182" x2="1020" y2="182"/>
+
+  <rect class="root" x="1020" y="130" width="210" height="105"/>
+  <text class="text" x="1045" y="165">RCE + Privesc</text>
+  <text class="small" x="1045" y="194">webshell in uploads</text>
+  <text class="small" x="1045" y="216">csvtool reads part2</text>
+
+  <rect class="box" x="200" y="300" width="880" height="58"/>
+  <text class="text" x="225" y="336">Flag = LYKN{default_cred + ential_sqli2rce_r0n4d0_m3ss1}</text>
+</svg>

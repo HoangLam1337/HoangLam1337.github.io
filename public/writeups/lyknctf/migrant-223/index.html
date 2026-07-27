@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#090b0b">
+  <title>Migrant 223 | Hoang Ngoc Lam</title>
+  <meta name="description" content="Phân tích token migrate dạng AES-CBC, kiểm chứng bit-flipping và khai thác padding oracle để forge profile admin.">
+  <link rel="stylesheet" href="../../../static/css/writeup.css">
+</head>
+<body>
+  <div class="noise" aria-hidden="true"></div>
+  <header class="article-header">
+    <a class="brand" href="../../../">HL<span>//</span>SEC</a>
+    <a class="back-link" href="../../../#writeups">← Tất cả writeup</a>
+  </header>
+  <main>
+    <section class="article-hero">
+      <div class="article-kicker"><span>LYKN CTF 2026</span><span>Web / Crypto</span></div>
+      <h1>Migrant 223</h1>
+      <p class="article-summary">Phân tích token migrate dạng AES-CBC, kiểm chứng bit-flipping và khai thác padding oracle để forge profile admin.</p>
+      <div class="article-meta">
+        <span>2026-07-19</span>
+        <span>17 phút</span>
+        <span>Hard</span>
+        <span>Hoàn tất</span>
+      </div>
+      <div class="skill-tags"><span>AES-CBC</span><span>Padding oracle</span><span>Bit flipping</span><span>Token forgery</span></div>
+    </section>
+    
+    <div class="article-layout">
+      <article class="writeup-body"><blockquote>
+<p>Mục tiêu: phân tích chức năng migrate account, hiểu lỗi mã hóa token, forge profile <code>admin</code> và lấy flag.<br>Bối cảnh: đây là môi trường CTF/lab được cấp instance tạm thời, không áp dụng lên hệ thống ngoài phạm vi cho phép.</p>
+</blockquote>
+<p><img src="../../../static/img/lyknctf/migrant-223/assets/01_challenge_card.png" alt="Challenge card"></p>
+<h2 id="1-thong-tin-ban-dau">1. Thông tin ban đầu</h2>
+<p>Challenge mô tả rằng công ty vừa đổi nhận diện thương hiệu, toàn bộ nhân viên phải migrate tài khoản sang website mới. Câu gợi ý quan trọng là:</p>
+<blockquote>
+<p>“something is off with the transfer function.”</p>
+</blockquote>
+<p>Khi mở instance, trang web hiển thị chức năng <strong>System V2 Migration</strong>. Người dùng được cấp một <strong>V1 Migration Token</strong> dạng Base64 và có ô để submit token đó.</p>
+<p><img src="../../../static/img/lyknctf/migrant-223/assets/02_homepage_v1_token.png" alt="Trang migrate và token V1"></p>
+<p>Token mẫu trong quá trình làm bài:</p>
+<pre><code class="language-txt">K5X5skDsS+5QoyERP7cuc+6tt8/j220uP1B8MwVprNfUc9CZsyejuFE8IAS4dZv59N3PZA4CWyZ9ECLwOxseag==
+</code></pre>
+<p>Khi gửi token gốc, server trả về profile bình thường:</p>
+<pre><code class="language-json">{
+  &quot;message&quot;: &quot;Migration successful.&quot;,
+  &quot;profile&quot;: {
+    &quot;role&quot;: &quot;user&quot;,
+    &quot;user&quot;: &quot;guest&quot;,
+    &quot;v&quot;: &quot;1.0&quot;
+  }
+}
+</code></pre>
+<p><img src="../../../static/img/lyknctf/migrant-223/assets/03_success_with_original_user_token.png" alt="Submit token gốc thành công"></p>
+<p>Burp Suite cho thấy endpoint xử lý là:</p>
+<pre><code class="language-http">POST /api/migrate
+Content-Type: application/json
+
+{&quot;token&quot;:&quot;&lt;base64 token&gt;&quot;}
+</code></pre>
+<p><img src="../../../static/img/lyknctf/migrant-223/assets/04_burp_api_migrate.png" alt="Burp bắt request POST /api/migrate"></p>
+<h2 id="2-nhan-dinh-ban-dau">2. Nhận định ban đầu</h2>
+<p>Token có các dấu hiệu đáng chú ý:</p>
+<ul>
+<li>Token là Base64.</li>
+<li>Decode ra dữ liệu nhị phân, không phải JSON/JWT đọc trực tiếp.</li>
+<li>Độ dài token sau khi decode chia hết cho 16 byte.</li>
+<li>Khi sửa token, server có các thông báo lỗi khác nhau.</li>
+</ul>
+<p>Đây là dấu hiệu rất mạnh của một cơ chế mã hóa block cipher, thường gặp là <strong>AES-CBC + PKCS#7 padding</strong>.</p>
+<p>Cấu trúc nghi ngờ:</p>
+<pre><code class="language-txt">Base64( IV || Ciphertext )
+</code></pre>
+<p>Trong CBC, plaintext block đầu được tính như sau:</p>
+<pre><code class="language-txt">P0 = DEC(C1) XOR IV
+</code></pre>
+<p>Điều này có nghĩa là nếu sửa IV, ta có thể làm thay đổi plaintext block đầu sau khi decrypt. Đây là lý do mình thử hướng <strong>CBC bit-flipping</strong> trước.</p>
+<h2 id="3-huong-thu-1-cbc-bit-flipping">3. Hướng thử 1: CBC bit-flipping</h2>
+<p>Ý tưởng đơn giản:</p>
+<pre><code class="language-txt">role=user  -&gt;  role=root
+</code></pre>
+<p>Vì <code>user</code> và <code>root</code> đều dài 4 ký tự, về lý thuyết có thể sửa vài byte mà không làm thay đổi độ dài JSON.</p>
+<p>Tuy nhiên quá trình thử gặp nhiều lỗi thực tế:</p>
+<ul>
+<li>Copy nhầm ký tự Base64, ví dụ <code>O</code> và <code>0</code>.</li>
+<li>Instance đổi token mới nhưng vẫn dùng token cũ.</li>
+<li>Plaintext JSON thực tế có thể không nằm đúng block như suy đoán ban đầu.</li>
+<li>Đổi <code>user</code> thành <code>admin</code> dài hơn 1 ký tự nên dễ làm JSON hỏng.</li>
+</ul>
+<p>Ví dụ khi bit-flip sai, response vẫn HTTP 200 nhưng field bị đổi lệch:</p>
+<p><img src="../../../static/img/lyknctf/migrant-223/assets/05_bitflip_wrong_copy_iout.png" alt="Bit-flip sai làm user đổi thành iout"></p>
+<p>Khi cố đổi role thành <code>admin</code> bằng cách sửa IV đơn giản, server decrypt được nhưng JSON không còn hợp lệ:</p>
+<pre><code class="language-json">{
+  &quot;error&quot;: &quot;Token decrypted, but profile data is unreadable&quot;
+}
+</code></pre>
+<p><img src="../../../static/img/lyknctf/migrant-223/assets/06_admin_bitflip_json_unreadable.png" alt="Token decrypt được nhưng JSON hỏng"></p>
+<p>Kết luận sau hướng thử này:</p>
+<blockquote>
+<p>Bit-flipping giúp chứng minh token có tính chất CBC/malleable, nhưng chưa đủ để forge profile admin hoàn chỉnh vì cần tạo JSON hợp lệ với độ dài khác.</p>
+</blockquote>
+<h2 id="4-dau-hieu-quan-trong-padding-oracle">4. Dấu hiệu quan trọng: Padding Oracle</h2>
+<p>Trong lúc thử sai token, server trả về hai loại lỗi khác nhau:</p>
+<h3 id="loi-padding-sai">Lỗi padding sai</h3>
+<pre><code class="language-json">{
+  &quot;error&quot;: &quot;Token corrupted, invalid padding&quot;
+}
+</code></pre>
+<p><img src="../../../static/img/lyknctf/migrant-223/assets/07_new_instance_invalid_padding_old_token.png" alt="Dùng token cũ sau khi đổi instance gây invalid padding"></p>
+<h3 id="loi-padding-dung-nhung-json-sai">Lỗi padding đúng nhưng JSON sai</h3>
+<pre><code class="language-json">{
+  &quot;error&quot;: &quot;Token decrypted, but profile data is unreadable&quot;
+}
+</code></pre>
+<p><img src="../../../static/img/lyknctf/migrant-223/assets/09_original_token_profile_unreadable_typo.png" alt="Sai format/copy nhầm gây profile unreadable"></p>
+<p>Hai lỗi này là điểm quyết định của bài.</p>
+<p>Server đang tiết lộ cho attacker biết:</p>
+<pre><code class="language-txt">Padding sai  -&gt; invalid padding
+Padding đúng -&gt; profile data is unreadable hoặc migration successful
+</code></pre>
+<p>Đây chính là <strong>Padding Oracle</strong>.</p>
+<p>Nói dễ hiểu: server vô tình trở thành “máy kiểm tra padding”. Mỗi lần ta gửi một ciphertext thử, server nói cho ta biết phần padding sau decrypt có hợp lệ hay không. Chỉ cần hỏi lặp lại đủ nhiều lần, ta có thể dựng được ciphertext mới cho plaintext mình muốn, dù không biết secret key.</p>
+<h2 id="5-vi-sao-padding-oracle-nguy-hiem">5. Vì sao Padding Oracle nguy hiểm?</h2>
+<p>AES-CBC giải mã từng block theo công thức:</p>
+<pre><code class="language-txt">P_i = DEC(C_i) XOR C_{i-1}
+</code></pre>
+<p>Nếu ta muốn tạo plaintext mong muốn <code>P_i</code>, ta không cần biết key AES. Ta chỉ cần tìm được giá trị trung gian:</p>
+<pre><code class="language-txt">I_i = DEC(C_i)
+</code></pre>
+<p>Sau đó tính block trước đó:</p>
+<pre><code class="language-txt">C_{i-1} = I_i XOR P_i
+</code></pre>
+<p>Padding oracle giúp khôi phục <code>I_i</code> từng byte một. Khi có <code>I_i</code>, ta forge được token chứa JSON tùy ý.</p>
+<h2 id="6-payload-mong-muon">6. Payload mong muốn</h2>
+<p>Mục tiêu là tạo profile admin hợp lệ:</p>
+<pre><code class="language-json">{&quot;role&quot;:&quot;admin&quot;,&quot;user&quot;:&quot;guest&quot;,&quot;v&quot;:&quot;1.0&quot;}
+</code></pre>
+<p>Plaintext compact dùng trong script:</p>
+<pre><code class="language-txt">{&quot;role&quot;:&quot;admin&quot;,&quot;user&quot;:&quot;guest&quot;,&quot;v&quot;:&quot;1.0&quot;}
+</code></pre>
+<p>Sau khi padding PKCS#7, script forge một ciphertext mới tương ứng với plaintext trên.</p>
+<h2 id="7-script-khai-thac">7. Script khai thác</h2>
+<p>File script đầy đủ nằm trong thư mục:</p>
+<pre><code class="language-txt">scripts/forge_admin_padding_oracle.py
+</code></pre>
+<p>Phần logic quan trọng:</p>
+<pre><code class="language-python">def oracle(raw_token: bytes) -&gt; bool:
+    token = base64.b64encode(raw_token).decode()
+    r = requests.post(URL, json={&quot;token&quot;: token}, timeout=10)
+    return &quot;invalid padding&quot; not in r.text.lower()
+</code></pre>
+<p>Nếu response <strong>không chứa</strong> <code>invalid padding</code>, ta xem như padding hợp lệ.</p>
+<p>Script chạy theo quy trình:</p>
+<ol>
+<li>Chọn plaintext mong muốn là profile admin.</li>
+<li>Padding plaintext theo PKCS#7.</li>
+<li>Chia plaintext thành block 16 byte.</li>
+<li>Dùng oracle để khôi phục intermediate value từng block.</li>
+<li>Tính ciphertext block trước bằng <code>intermediate XOR plaintext_block</code>.</li>
+<li>Ghép các block lại, Base64 encode và gửi token mới lên <code>/api/migrate</code>.</li>
+</ol>
+<p>Một số lần thử trước khi dùng oracle:</p>
+<p><img src="../../../static/img/lyknctf/migrant-223/assets/10_root_attempt_unreadable.png" alt="Thử root nhưng vẫn unreadable"></p>
+<p><img src="../../../static/img/lyknctf/migrant-223/assets/11_user_admin_attempt_unreadable.png" alt="Thử đổi user thành admin nhưng chưa đúng"></p>
+<p><img src="../../../static/img/lyknctf/migrant-223/assets/12_role_admin_attempt_unreadable.png" alt="Thử chèn role admin nhưng JSON vẫn lỗi"></p>
+<p><img src="../../../static/img/lyknctf/migrant-223/assets/13_more_root_attempt_unreadable.png" alt="Tiếp tục xác nhận lỗi unreadable"></p>
+<h2 id="8-ket-qua-khai-thac">8. Kết quả khai thác</h2>
+<p>Chạy script:</p>
+<pre><code class="language-powershell">python test.py
+</code></pre>
+<p>Output quan trọng:</p>
+<pre><code class="language-txt">[*] Plaintext: b&#39;{&quot;role&quot;:&quot;admin&quot;,&quot;user&quot;:&quot;guest&quot;,&quot;v&quot;:&quot;1.0&quot;}&#39;
+[+] pad 01 byte 15 ok
+[+] pad 02 byte 14 ok
+...
+[+] pad 16 byte 00 ok
+
+[+] Forged admin token:
+ARfRTchiY5PBC8NzLkDPP3+AkNsVqa8+fWorAK7gid6qokNQa+V4vmlpWySHVOYP1GYjH34H7BOh41xinLenBQ==
+
+[+] Server response:
+200
+{&quot;flag&quot;:&quot;LYKNCTF{5d4fa06fc75c406e8c205a4f057bbbc2}&quot;,&quot;message&quot;:&quot;Migration successful. Welcome back, Admin.&quot;,&quot;profile&quot;:{&quot;role&quot;:&quot;admin&quot;,&quot;user&quot;:&quot;guest&quot;,&quot;v&quot;:&quot;1.0&quot;}}
+</code></pre>
+<p><img src="../../../static/img/lyknctf/migrant-223/assets/14_console_padding_oracle_result.png" alt="Console chạy padding oracle và lấy flag"></p>
+<p>Flag:</p>
+<pre><code class="language-txt">LYKNCTF{5d4fa06fc75c406e8c205a4f057bbbc2}
+</code></pre>
+<h2 id="9-luong-tan-cong-tong-quat">9. Luồng tấn công tổng quát</h2>
+<pre><code class="language-mermaid">flowchart TD
+    A[Truy cập challenge Migrant 223] --&gt; B[Lấy V1 Migration Token]
+    B --&gt; C[Submit token gốc]
+    C --&gt; D[Quan sát profile role=user]
+    D --&gt; E[Decode Base64 và nghi ngờ AES-CBC]
+    E --&gt; F[Thử bit-flipping]
+    F --&gt; G[Phát hiện server phân biệt invalid padding và JSON unreadable]
+    G --&gt; H[Xác nhận Padding Oracle]
+    H --&gt; I[Forge plaintext admin profile]
+    I --&gt; J[Gửi token admin mới tới /api/migrate]
+    J --&gt; K[Nhận flag]
+</code></pre>
+<h2 id="10-bai-hoc-pentest-rut-ra">10. Bài học pentest rút ra</h2>
+<h3 id="101-khong-chi-nhin-vao-status-code">10.1. Không chỉ nhìn vào status code</h3>
+<p>Nhiều request đều trả HTTP 400 hoặc 200, nhưng nội dung lỗi khác nhau mới là điểm chính. Ở bài này, sự khác biệt giữa:</p>
+<pre><code class="language-txt">invalid padding
+</code></pre>
+<p>và:</p>
+<pre><code class="language-txt">profile data is unreadable
+</code></pre>
+<p>là chìa khóa để đi từ “sửa token thủ công” sang “forge token tùy ý”.</p>
+<h3 id="102-ma-hoa-khong-dong-nghia-voi-chong-sua-doi">10.2. Mã hóa không đồng nghĩa với chống sửa đổi</h3>
+<p>Token được mã hóa nên người dùng không đọc được nội dung, nhưng nếu thiếu cơ chế xác thực dữ liệu, attacker vẫn có thể chỉnh ciphertext.</p>
+<p>Sai lầm thiết kế:</p>
+<pre><code class="language-txt">encrypt(profile) rồi tin rằng client không sửa được
+</code></pre>
+<p>Thiết kế tốt hơn:</p>
+<pre><code class="language-txt">Encrypt-then-MAC
+</code></pre>
+<p>hoặc dùng AEAD như:</p>
+<pre><code class="language-txt">AES-GCM / ChaCha20-Poly1305
+</code></pre>
+<h3 id="103-error-message-qua-chi-tiet-co-the-bien-thanh-oracle">10.3. Error message quá chi tiết có thể biến thành oracle</h3>
+<p>Server không nên trả lỗi phân biệt quá rõ giữa:</p>
+<pre><code class="language-txt">padding sai
+JSON sai
+role không đủ quyền
+</code></pre>
+<p>Với token nhạy cảm, nên trả lỗi chung chung:</p>
+<pre><code class="language-json">{&quot;error&quot;:&quot;invalid token&quot;}
+</code></pre>
+<p>và log chi tiết ở phía server.</p>
+<h2 id="11-cach-va-loi">11. Cách vá lỗi</h2>
+<p>Khuyến nghị phòng thủ:</p>
+<ol>
+<li>Không dùng AES-CBC trần cho token client-side.</li>
+<li>Dùng AEAD: AES-GCM hoặc ChaCha20-Poly1305.</li>
+<li>Nếu vẫn dùng CBC, phải thêm HMAC và kiểm tra MAC trước khi decrypt.</li>
+<li>Không trả lỗi padding riêng biệt cho client.</li>
+<li>Không tin role/user lấy trực tiếp từ token migrate nếu token không được xác thực toàn vẹn.</li>
+<li>Token migrate nên có thời hạn ngắn, nonce, replay protection và ràng buộc với user cụ thể.</li>
+</ol>
+<h2 id="12-tom-tat-ngan-gon-cho-blog">12. Tóm tắt ngắn gọn cho blog</h2>
+<p>Migrant 223 là một challenge về lỗi crypto trong chức năng migrate account. Ứng dụng cấp cho user một migration token Base64. Khi submit token gốc, server decrypt ra profile <code>role=user</code>. Ban đầu mình thử CBC bit-flipping nhưng không đủ để tạo JSON admin hợp lệ. Trong quá trình thử, server để lộ hai lỗi khác nhau: <code>invalid padding</code> và <code>profile data is unreadable</code>. Sự khác biệt này tạo thành Padding Oracle. Bằng cách dùng oracle để khôi phục intermediate value từng byte, mình forge được ciphertext mới chứa plaintext <code>{&quot;role&quot;:&quot;admin&quot;,&quot;user&quot;:&quot;guest&quot;,&quot;v&quot;:&quot;1.0&quot;}</code>. Submit token admin thành công và nhận flag.</p>
+<pre><code class="language-txt">LYKNCTF{5d4fa06fc75c406e8c205a4f057bbbc2}
+</code></pre>
+<hr>
+<h2 id="phu-luc-anh-tong-hop">Phụ lục: ảnh tổng hợp</h2>
+<p><img src="../../../static/img/lyknctf/migrant-223/assets/00_contact_sheet.jpg" alt="Contact sheet"></p>
+</article>
+      <nav class="article-toc" aria-label="Mục lục">
+    <p class="toc-eyebrow">Mục lục bài viết</p>
+    <ol>
+      <li class="toc-level-2"><a href="#1-thong-tin-ban-dau">1. Thông tin ban đầu</a></li><li class="toc-level-2"><a href="#2-nhan-dinh-ban-dau">2. Nhận định ban đầu</a></li><li class="toc-level-2"><a href="#3-huong-thu-1-cbc-bit-flipping">3. Hướng thử 1: CBC bit-flipping</a></li><li class="toc-level-2"><a href="#4-dau-hieu-quan-trong-padding-oracle">4. Dấu hiệu quan trọng: Padding Oracle</a></li><li class="toc-level-3"><a href="#loi-padding-sai">Lỗi padding sai</a></li><li class="toc-level-3"><a href="#loi-padding-dung-nhung-json-sai">Lỗi padding đúng nhưng JSON sai</a></li><li class="toc-level-2"><a href="#5-vi-sao-padding-oracle-nguy-hiem">5. Vì sao Padding Oracle nguy hiểm?</a></li><li class="toc-level-2"><a href="#6-payload-mong-muon">6. Payload mong muốn</a></li><li class="toc-level-2"><a href="#7-script-khai-thac">7. Script khai thác</a></li><li class="toc-level-2"><a href="#8-ket-qua-khai-thac">8. Kết quả khai thác</a></li><li class="toc-level-2"><a href="#9-luong-tan-cong-tong-quat">9. Luồng tấn công tổng quát</a></li><li class="toc-level-2"><a href="#10-bai-hoc-pentest-rut-ra">10. Bài học pentest rút ra</a></li><li class="toc-level-3"><a href="#101-khong-chi-nhin-vao-status-code">10.1. Không chỉ nhìn vào status code</a></li><li class="toc-level-3"><a href="#102-ma-hoa-khong-dong-nghia-voi-chong-sua-doi">10.2. Mã hóa không đồng nghĩa với chống sửa đổi</a></li><li class="toc-level-3"><a href="#103-error-message-qua-chi-tiet-co-the-bien-thanh-oracle">10.3. Error message quá chi tiết có thể biến thành oracle</a></li><li class="toc-level-2"><a href="#11-cach-va-loi">11. Cách vá lỗi</a></li><li class="toc-level-2"><a href="#12-tom-tat-ngan-gon-cho-blog">12. Tóm tắt ngắn gọn cho blog</a></li><li class="toc-level-2"><a href="#phu-luc-anh-tong-hop">Phụ lục: ảnh tổng hợp</a></li>
+    </ol>
+  </nav>
+    </div>
+    <aside class="scope-note">
+      <strong>Phạm vi đạo đức.</strong>
+      Nội dung mô tả kỹ thuật trong môi trường CTF/lab được cấp quyền. Không áp dụng lên hệ thống thực khi chưa có sự cho phép rõ ràng.
+    </aside>
+  </main>
+  <footer>
+    <p>Hoang Ngoc Lam · Web Application Security · Offensive Security</p>
+    <a href="mailto:lamnhoang7805@gmail.com">lamnhoang7805@gmail.com</a>
+  </footer>
+</body>
+</html>

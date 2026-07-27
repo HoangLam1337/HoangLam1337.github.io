@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#090b0b">
+  <title>Anime Shop | Hoang Ngoc Lam</title>
+  <meta name="description" content="PrestaShop dev mode làm lộ Symfony profiler, APP_SECRET và mở đường cho signed fragment SSRF vào dịch vụ nội bộ.">
+  <link rel="stylesheet" href="../../../static/css/writeup.css">
+</head>
+<body>
+  <div class="noise" aria-hidden="true"></div>
+  <header class="article-header">
+    <a class="brand" href="../../../">HL<span>//</span>SEC</a>
+    <a class="back-link" href="../../../#writeups">← Tất cả writeup</a>
+  </header>
+  <main>
+    <section class="article-hero">
+      <div class="article-kicker"><span>V1T CTF 2026</span><span>Web</span></div>
+      <h1>Anime Shop</h1>
+      <p class="article-summary">PrestaShop dev mode làm lộ Symfony profiler, APP_SECRET và mở đường cho signed fragment SSRF vào dịch vụ nội bộ.</p>
+      <div class="article-meta">
+        <span>2026-06-28</span>
+        <span>8 phút</span>
+        <span>Hard</span>
+        <span>Tài liệu nhóm</span>
+      </div>
+      <div class="skill-tags"><span>Symfony profiler</span><span>File read</span><span>APP_SECRET</span><span>SSRF</span></div>
+    </section>
+    <div class="source-note"><strong>Ghi nhận tác giả gốc:</strong> tungdlm99. Đây là tài liệu nhóm được biên tập lại bằng tiếng Việt; hồ sơ không nhận quyền tác giả thay cho nguồn gốc.</div>
+    <div class="article-layout">
+      <article class="writeup-body"><blockquote>
+<p><strong>Ghi nhận nguồn:</strong> bài gốc trong kho tư liệu mang tác giả <code>tungdlm99</code>. Bản tiếng Việt này là phần biên tập tóm lược để lưu trữ kiến thức của đội, không thay đổi quyền tác giả.</p>
+</blockquote>
+<h2 id="pham-vi-va-muc-tieu">Phạm vi và mục tiêu</h2>
+<p>Challenge triển khai PrestaShop 9.1.4 trực tiếp từ cây mã nguồn GitHub thay vì gói release đã được harden. Sai lệch vận hành này khiến development mode vẫn bật và mở ra các bề mặt debug không nên xuất hiện trên production.</p>
+<h2 id="tom-tat-chuoi-khai-thac">Tóm tắt chuỗi khai thác</h2>
+<pre><code class="language-text">Source-tree deployment
+  → Symfony Web Profiler không cần xác thực
+  → arbitrary file read
+  → lộ APP_SECRET
+  → ký request /_fragment hợp lệ
+  → SSRF tới dịch vụ Docker nội bộ
+  → exception page phản hồi dữ liệu nội bộ
+</code></pre>
+<h2 id="phan-tich-ky-thuat">Phân tích kỹ thuật</h2>
+<p>Tín hiệu quan trọng nhất nằm ngay trong hint về <strong>VCS</strong>. Thay vì fuzz endpoint ngẫu nhiên, hướng điều tra hợp lý là so sánh cấu hình giữa source tree và release package. Khi <code>_PS_MODE_DEV_</code> bật, Symfony profiler cung cấp đủ thông tin để đọc file cấu hình và lấy <code>APP_SECRET</code>.</p>
+<p>Có secret chưa đồng nghĩa đã có flag. Bước quyết định là hiểu cơ chế <code>UriSigner</code>: request tới <code>/_fragment</code> cần HMAC đúng, sau đó dữ liệu <code>_path</code> có thể điều khiển controller và tham số được gọi. Server công khai trở thành một SSRF proxy tới <code>http://internal:5000/admin</code>; giá trị trả về được phản chiếu qua trang lỗi dev.</p>
+<h2 id="tac-dong">Tác động</h2>
+<ul>
+<li>Lộ secret dùng để bảo vệ request nội bộ.</li>
+<li>Vượt qua trust boundary giữa frontend công khai và Docker network.</li>
+<li>Đọc dữ liệu chỉ dành cho service nội bộ.</li>
+</ul>
+<h2 id="khuyen-nghi-phong-thu">Khuyến nghị phòng thủ</h2>
+<ul>
+<li>Deploy từ artifact release đã được kiểm soát, không từ working tree.</li>
+<li>Tắt debug/profiler trên production và chặn route nội bộ ở reverse proxy.</li>
+<li>Tách secret theo mục đích, xoay vòng khi có dấu hiệu lộ.</li>
+<li>Không cho controller nhận target URL hoặc request attributes từ input không tin cậy.</li>
+</ul>
+<h2 id="bai-hoc">Bài học</h2>
+<p>Một chi tiết vận hành nhỏ có thể thay đổi toàn bộ threat model. Recon tốt bắt đầu bằng giả thuyết có thể kiểm chứng, sau đó mới ghép primitive thành attack chain.</p>
+</article>
+      <nav class="article-toc" aria-label="Mục lục">
+    <p class="toc-eyebrow">Mục lục bài viết</p>
+    <ol>
+      <li class="toc-level-2"><a href="#pham-vi-va-muc-tieu">Phạm vi và mục tiêu</a></li><li class="toc-level-2"><a href="#tom-tat-chuoi-khai-thac">Tóm tắt chuỗi khai thác</a></li><li class="toc-level-2"><a href="#phan-tich-ky-thuat">Phân tích kỹ thuật</a></li><li class="toc-level-2"><a href="#tac-dong">Tác động</a></li><li class="toc-level-2"><a href="#khuyen-nghi-phong-thu">Khuyến nghị phòng thủ</a></li><li class="toc-level-2"><a href="#bai-hoc">Bài học</a></li>
+    </ol>
+  </nav>
+    </div>
+    <aside class="scope-note">
+      <strong>Phạm vi đạo đức.</strong>
+      Nội dung mô tả kỹ thuật trong môi trường CTF/lab được cấp quyền. Không áp dụng lên hệ thống thực khi chưa có sự cho phép rõ ràng.
+    </aside>
+  </main>
+  <footer>
+    <p>Hoang Ngoc Lam · Web Application Security · Offensive Security</p>
+    <a href="mailto:lamnhoang7805@gmail.com">lamnhoang7805@gmail.com</a>
+  </footer>
+</body>
+</html>

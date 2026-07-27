@@ -1,0 +1,345 @@
+[
+  {
+    "slug": "nexacorp-zero-credentials",
+    "event": "ine",
+    "eventName": "INE Capture The Flag",
+    "title": "NexaCorp Zero Credentials",
+    "summary": "Chuỗi khai thác API hiện đại từ GraphQL introspection, OAuth redirect bypass và mass assignment đến SSRF và JWT algorithm confusion.",
+    "date": "2026-07-27",
+    "category": "Web / API",
+    "difficulty": "Hard",
+    "status": "Hoàn tất",
+    "featured": true,
+    "author": "Hoang Ngoc Lam",
+    "readTime": "16 phút",
+    "skills": [
+      "GraphQL",
+      "OAuth",
+      "BOPLA",
+      "SSRF",
+      "JWT"
+    ]
+  },
+  {
+    "slug": "nimbusstack-poisoned-pipeline",
+    "event": "ine",
+    "eventName": "INE Capture The Flag",
+    "title": "NimbusStack: The Poisoned Pipeline",
+    "summary": "Điều tra một chuỗi tấn công cloud-native: SSRF, lộ cấu hình, đầu độc CI/CD, registry, Kubernetes và evidence vault.",
+    "date": "2026-07-27",
+    "category": "Cloud / DevSecOps",
+    "difficulty": "Hard",
+    "status": "Hoàn tất",
+    "featured": true,
+    "author": "Hoang Ngoc Lam",
+    "readTime": "18 phút",
+    "skills": [
+      "SSRF",
+      "CI/CD",
+      "Registry",
+      "Kubernetes",
+      "Vault"
+    ]
+  },
+  {
+    "slug": "vulncorp-ai-security",
+    "event": "ine",
+    "eventName": "INE Capture The Flag",
+    "title": "VulnCorp AI Security",
+    "summary": "Attack chain nối Git leak, SQL injection, fail-open authentication và SSRF với prompt injection cùng supply-chain compromise.",
+    "date": "2026-07-27",
+    "category": "Web / AI Security",
+    "difficulty": "Hard",
+    "status": "Hoàn tất",
+    "featured": true,
+    "author": "Hoang Ngoc Lam",
+    "readTime": "17 phút",
+    "skills": [
+      "Git leak",
+      "SQLi",
+      "SSRF",
+      "Prompt injection",
+      "Supply chain"
+    ]
+  },
+  {
+    "slug": "thinkmore",
+    "event": "lyknctf",
+    "eventName": "LYKN CTF 2026",
+    "title": "ThinkMore",
+    "summary": "Nối SSRF bypass, source-map disclosure và forged invite token thành quyền admin, sau đó khai thác Jinja2 SSTI đọc flag.",
+    "date": "2026-07-19",
+    "category": "Web",
+    "difficulty": "484 điểm",
+    "status": "Hoàn tất",
+    "featured": true,
+    "author": "Hoang Ngoc Lam",
+    "readTime": "20 phút",
+    "skills": [
+      "SSRF",
+      "Source map",
+      "Token forgery",
+      "Jinja2 SSTI"
+    ]
+  },
+  {
+    "slug": "fu-career",
+    "event": "lyknctf",
+    "eventName": "LYKN CTF 2026",
+    "title": "FU Career",
+    "summary": "Từ username enumeration và OTP yếu đến SQL injection trong chức năng preview, RCE và local privilege escalation.",
+    "date": "2026-07-19",
+    "category": "Web",
+    "difficulty": "Hard",
+    "status": "Hoàn tất",
+    "featured": false,
+    "author": "Hoang Ngoc Lam",
+    "readTime": "19 phút",
+    "skills": [
+      "OTP brute force",
+      "SQLi",
+      "RCE",
+      "Privilege escalation"
+    ]
+  },
+  {
+    "slug": "ocr",
+    "event": "lyknctf",
+    "eventName": "LYKN CTF 2026",
+    "title": "OCR Note Saver",
+    "summary": "Phân tích luồng OCR, fuzz extension cũ, bypass bộ lọc nội dung và biến tính năng lưu note thành ghi file thực thi phía server.",
+    "date": "2026-07-19",
+    "category": "Web",
+    "difficulty": "425 điểm",
+    "status": "Hoàn tất",
+    "featured": false,
+    "author": "Hoang Ngoc Lam",
+    "readTime": "15 phút",
+    "skills": [
+      "File write",
+      "Extension bypass",
+      "OCR",
+      "PHP",
+      "RCE"
+    ]
+  },
+  {
+    "slug": "migrant-223",
+    "event": "lyknctf",
+    "eventName": "LYKN CTF 2026",
+    "title": "Migrant 223",
+    "summary": "Phân tích token migrate dạng AES-CBC, kiểm chứng bit-flipping và khai thác padding oracle để forge profile admin.",
+    "date": "2026-07-19",
+    "category": "Web / Crypto",
+    "difficulty": "Hard",
+    "status": "Hoàn tất",
+    "featured": false,
+    "author": "Hoang Ngoc Lam",
+    "readTime": "17 phút",
+    "skills": [
+      "AES-CBC",
+      "Padding oracle",
+      "Bit flipping",
+      "Token forgery"
+    ]
+  },
+  {
+    "slug": "lykn-corp",
+    "event": "lyknctf",
+    "eventName": "LYKN CTF 2026",
+    "title": "LYKN Corp",
+    "summary": "Information disclosure qua đường dẫn phân biệt hoa thường, password reuse và credential exposure trong hệ thống mail nội bộ.",
+    "date": "2026-07-19",
+    "category": "Web",
+    "difficulty": "Medium",
+    "status": "Hoàn tất",
+    "featured": false,
+    "author": "Hoang Ngoc Lam",
+    "readTime": "13 phút",
+    "skills": [
+      "Information disclosure",
+      "Password reuse",
+      "Credential exposure"
+    ]
+  },
+  {
+    "slug": "gold-hunters",
+    "event": "lyknctf",
+    "eventName": "LYKN CTF 2026",
+    "title": "Gold Hunters",
+    "summary": "API key bị nhúng phía client kết hợp tài liệu Swagger/OpenAPI công khai làm lộ endpoint lấy flag.",
+    "date": "2026-07-19",
+    "category": "Web / API",
+    "difficulty": "304 điểm",
+    "status": "Hoàn tất",
+    "featured": false,
+    "author": "Hoang Ngoc Lam",
+    "readTime": "10 phút",
+    "skills": [
+      "Client-side secret",
+      "OpenAPI",
+      "API discovery"
+    ]
+  },
+  {
+    "slug": "freebie",
+    "event": "lyknctf",
+    "eventName": "LYKN CTF 2026",
+    "title": "Freebie",
+    "summary": "Từ lỗi lộ source đến khôi phục Flask secret key, giả mạo session admin và vượt qua broken access control.",
+    "date": "2026-07-19",
+    "category": "Web",
+    "difficulty": "Easy / Medium",
+    "status": "Hoàn tất",
+    "featured": false,
+    "author": "Hoang Ngoc Lam",
+    "readTime": "11 phút",
+    "skills": [
+      "Information disclosure",
+      "Flask session",
+      "Access control"
+    ]
+  },
+  {
+    "slug": "let-this-come-to-all-of-you",
+    "event": "lyknctf",
+    "eventName": "LYKN CTF 2026",
+    "title": "Let This Come To All Of You",
+    "summary": "Nhật ký điều tra nhiều stage: bypass 403, forge session, plugin RCE, nhận diện decoy và pivot vào metadata/internal network.",
+    "date": "2026-07-19",
+    "category": "Web / Cloud",
+    "difficulty": "Research",
+    "status": "Chưa xác nhận final flag",
+    "featured": false,
+    "author": "Hoang Ngoc Lam",
+    "readTime": "22 phút",
+    "skills": [
+      "Session forgery",
+      "RCE",
+      "Metadata",
+      "Pivoting",
+      "OSINT"
+    ]
+  },
+  {
+    "slug": "duck-smuzzle",
+    "event": "v1t",
+    "eventName": "V1T CTF 2026",
+    "title": "Duck Smuzzle",
+    "summary": "X-Forwarded-For bypass, OpenAPI leak, X-Accel-Redirect file read, JWT forgery và h2c smuggling trong một chuỗi khai thác.",
+    "date": "2026-06-28",
+    "category": "Web",
+    "difficulty": "Hard",
+    "status": "Tài liệu nhóm",
+    "featured": false,
+    "author": "tungdlm99",
+    "readTime": "8 phút",
+    "skills": [
+      "XFF bypass",
+      "OpenAPI",
+      "LFI",
+      "JWT",
+      "h2c"
+    ]
+  },
+  {
+    "slug": "duck-wiki",
+    "event": "v1t",
+    "eventName": "V1T CTF 2026",
+    "title": "Duck Wiki",
+    "summary": "Stored XSS trong Wiki.js qua Vue scoped-slot SSTI, kết hợp ModSecurity CRS bypass để lấy dữ liệu localStorage của bot.",
+    "date": "2026-06-28",
+    "category": "Web",
+    "difficulty": "Hard",
+    "status": "Tài liệu nhóm",
+    "featured": false,
+    "author": "tungdlm99",
+    "readTime": "7 phút",
+    "skills": [
+      "Stored XSS",
+      "Vue SSTI",
+      "CSP/WAF bypass",
+      "Bot"
+    ]
+  },
+  {
+    "slug": "anime-shop",
+    "event": "v1t",
+    "eventName": "V1T CTF 2026",
+    "title": "Anime Shop",
+    "summary": "PrestaShop dev mode làm lộ Symfony profiler, APP_SECRET và mở đường cho signed fragment SSRF vào dịch vụ nội bộ.",
+    "date": "2026-06-28",
+    "category": "Web",
+    "difficulty": "Hard",
+    "status": "Tài liệu nhóm",
+    "featured": false,
+    "author": "tungdlm99",
+    "readTime": "8 phút",
+    "skills": [
+      "Symfony profiler",
+      "File read",
+      "APP_SECRET",
+      "SSRF"
+    ]
+  },
+  {
+    "slug": "duck-nettool-revenge",
+    "event": "v1t",
+    "eventName": "V1T CTF 2026",
+    "title": "Duck Nettool Revenge",
+    "summary": "Command injection qua bộ lọc ký tự nghiêm ngặt, tận dụng wildcard để gọi binary và stderr làm kênh exfiltration.",
+    "date": "2026-06-28",
+    "category": "Web",
+    "difficulty": "Hard",
+    "status": "Tài liệu nhóm",
+    "featured": false,
+    "author": "tungdlm99",
+    "readTime": "7 phút",
+    "skills": [
+      "Command injection",
+      "Wildcard",
+      "Shell",
+      "Error exfiltration"
+    ]
+  },
+  {
+    "slug": "b1tsy-ducky",
+    "event": "v1t",
+    "eventName": "V1T CTF 2026",
+    "title": "B1tsy Ducky",
+    "summary": "Reverse contract giữa game Bitsy và Go-WASM, khôi phục chính xác ba đầu vào để sinh khóa AES-GCM và giải mã flag.",
+    "date": "2026-06-28",
+    "category": "Web / Reverse",
+    "difficulty": "Hard",
+    "status": "Tài liệu nhóm",
+    "featured": false,
+    "author": "tungdlm99",
+    "readTime": "8 phút",
+    "skills": [
+      "WASM",
+      "Reverse engineering",
+      "AES-GCM",
+      "Bitsy"
+    ]
+  },
+  {
+    "slug": "hvl",
+    "event": "v1t",
+    "eventName": "V1T CTF 2026",
+    "title": "HVL",
+    "summary": "Tách lớp decoy variation selector khỏi lớp thật: một cipher font ánh xạ codepoint emoji thành ký tự flag.",
+    "date": "2026-06-28",
+    "category": "Web / Misc",
+    "difficulty": "Medium",
+    "status": "Tài liệu nhóm",
+    "featured": false,
+    "author": "tungdlm99",
+    "readTime": "6 phút",
+    "skills": [
+      "Unicode",
+      "Font analysis",
+      "Cipher",
+      "DOM"
+    ]
+  }
+]

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#090b0b">
+  <title>Duck Nettool Revenge | Hoang Ngoc Lam</title>
+  <meta name="description" content="Command injection qua bộ lọc ký tự nghiêm ngặt, tận dụng wildcard để gọi binary và stderr làm kênh exfiltration.">
+  <link rel="stylesheet" href="../../../static/css/writeup.css">
+</head>
+<body>
+  <div class="noise" aria-hidden="true"></div>
+  <header class="article-header">
+    <a class="brand" href="../../../">HL<span>//</span>SEC</a>
+    <a class="back-link" href="../../../#writeups">← Tất cả writeup</a>
+  </header>
+  <main>
+    <section class="article-hero">
+      <div class="article-kicker"><span>V1T CTF 2026</span><span>Web</span></div>
+      <h1>Duck Nettool Revenge</h1>
+      <p class="article-summary">Command injection qua bộ lọc ký tự nghiêm ngặt, tận dụng wildcard để gọi binary và stderr làm kênh exfiltration.</p>
+      <div class="article-meta">
+        <span>2026-06-28</span>
+        <span>7 phút</span>
+        <span>Hard</span>
+        <span>Tài liệu nhóm</span>
+      </div>
+      <div class="skill-tags"><span>Command injection</span><span>Wildcard</span><span>Shell</span><span>Error exfiltration</span></div>
+    </section>
+    <div class="source-note"><strong>Ghi nhận tác giả gốc:</strong> tungdlm99. Đây là tài liệu nhóm được biên tập lại bằng tiếng Việt; hồ sơ không nhận quyền tác giả thay cho nguồn gốc.</div>
+    <div class="article-layout">
+      <article class="writeup-body"><blockquote>
+<p><strong>Ghi nhận nguồn:</strong> bài gốc trong kho tư liệu mang tác giả <code>tungdlm99</code>. Bản tiếng Việt này là phần biên tập tóm lược cho kho kiến thức của đội.</p>
+</blockquote>
+<h2 id="pham-vi-va-muc-tieu">Phạm vi và mục tiêu</h2>
+<p>Ứng dụng cho phép chạy một công cụ mạng nhưng ghép input vào shell command. Bộ lọc chỉ cho phép một tập ký tự rất nhỏ, tạo cảm giác command injection không thể khai thác.</p>
+<h2 id="tom-tat-chuoi-khai-thac">Tóm tắt chuỗi khai thác</h2>
+<pre><code class="language-text">Input đi vào shell
+  → dùng ? để glob tên binary
+  → gọi dash mà không cần viết đầy đủ tên lệnh
+  → ép shell đọc nội dung app.py như cú pháp
+  → stderr phản hồi từng đoạn dữ liệu
+  → khôi phục secret/flag
+</code></pre>
+<h2 id="phan-tich-ky-thuat">Phân tích kỹ thuật</h2>
+<p>Điểm mấu chốt là bộ lọc ký tự không xóa bỏ ngữ nghĩa của shell. Wildcard <code>?</code> vẫn được shell mở rộng, vì vậy attacker có thể tham chiếu binary mà không cần gõ ký tự bị cấm.</p>
+<p>Khi output chuẩn bị giới hạn, thông báo lỗi trở thành kênh phụ. Đưa file Python vào <code>dash</code> tạo lỗi cú pháp chứa chính token từ source. Lặp có kiểm soát giúp khôi phục nội dung cần thiết dù không thể dùng <code>cat</code>, redirect hay dấu cách theo cách thông thường.</p>
+<h2 id="tac-dong">Tác động</h2>
+<ul>
+<li>Thực thi command ngoài ý định.</li>
+<li>Đọc source và secret qua error channel.</li>
+<li>Bypass blacklist ký tự.</li>
+</ul>
+<h2 id="khuyen-nghi-phong-thu">Khuyến nghị phòng thủ</h2>
+<ul>
+<li>Không truyền input người dùng qua shell; dùng API process với mảng argument.</li>
+<li>Allowlist giá trị nghiệp vụ, không allowlist ký tự.</li>
+<li>Không trả stderr chi tiết về client.</li>
+<li>Chạy process trong sandbox với filesystem tối thiểu.</li>
+</ul>
+<h2 id="bai-hoc">Bài học</h2>
+<p>Blacklist thường giới hạn cú pháp bề mặt nhưng bỏ sót semantics. Khi còn shell expansion, bề mặt tấn công vẫn rất lớn.</p>
+</article>
+      <nav class="article-toc" aria-label="Mục lục">
+    <p class="toc-eyebrow">Mục lục bài viết</p>
+    <ol>
+      <li class="toc-level-2"><a href="#pham-vi-va-muc-tieu">Phạm vi và mục tiêu</a></li><li class="toc-level-2"><a href="#tom-tat-chuoi-khai-thac">Tóm tắt chuỗi khai thác</a></li><li class="toc-level-2"><a href="#phan-tich-ky-thuat">Phân tích kỹ thuật</a></li><li class="toc-level-2"><a href="#tac-dong">Tác động</a></li><li class="toc-level-2"><a href="#khuyen-nghi-phong-thu">Khuyến nghị phòng thủ</a></li><li class="toc-level-2"><a href="#bai-hoc">Bài học</a></li>
+    </ol>
+  </nav>
+    </div>
+    <aside class="scope-note">
+      <strong>Phạm vi đạo đức.</strong>
+      Nội dung mô tả kỹ thuật trong môi trường CTF/lab được cấp quyền. Không áp dụng lên hệ thống thực khi chưa có sự cho phép rõ ràng.
+    </aside>
+  </main>
+  <footer>
+    <p>Hoang Ngoc Lam · Web Application Security · Offensive Security</p>
+    <a href="mailto:lamnhoang7805@gmail.com">lamnhoang7805@gmail.com</a>
+  </footer>
+</body>
+</html>
