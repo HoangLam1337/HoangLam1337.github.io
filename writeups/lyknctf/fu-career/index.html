@@ -12,7 +12,7 @@
   <div class="noise" aria-hidden="true"></div>
   <header class="article-header">
     <a class="brand" href="../../../">HL<span>//</span>SEC</a>
-    <a class="back-link" href="../../../#writeups">← Tất cả writeup</a>
+    <a class="back-link" href="../../../events/">← Danh mục cuộc thi</a>
   </header>
   <main>
     <section class="article-hero">
@@ -21,13 +21,10 @@
       <p class="article-summary">Từ username enumeration và OTP yếu đến SQL injection trong chức năng preview, RCE và local privilege escalation.</p>
       <div class="article-meta">
         <span>2026-07-19</span>
-        <span>19 phút</span>
         <span>Hard</span>
-        <span>Hoàn tất</span>
       </div>
       <div class="skill-tags"><span>OTP brute force</span><span>SQLi</span><span>RCE</span><span>Privilege escalation</span></div>
     </section>
-    
     <div class="article-layout">
       <article class="writeup-body"><blockquote>
 <p>Challenge: FU Career<br>Category: Web<br>Goal: Escalate privileges to admin and achieve Remote Code Execution<br>Solved flag: <code>LYKN{default_credential_sqli2rce_r0n4d0_m3ss1}</code></p>
@@ -357,48 +354,14 @@ SUID misconfiguration
   -&gt; csvtool SUID
   -&gt; read root-only /part2.txt
 </code></pre>
-<h2 id="14-cach-va">14. Cách Vá</h2>
-<p>Password reset:</p>
-<pre><code class="language-text">- Không dùng OTP 4 chữ số.
-- Dùng token random dài, một lần dùng.
-- Thêm rate limit theo username/IP/session.
-- Không tiết lộ username tồn tại hay không.
-- Log và alert khi có nhiều lần nhập OTP sai.
-</code></pre>
-<p>SQL injection:</p>
-<pre><code class="language-php">$cv_id = (int) ($_POST[&#39;cv_id&#39;] ?? 0);
-$stmt = $conn-&gt;prepare(&quot;SELECT * FROM cv_submissions WHERE id = ?&quot;);
-$stmt-&gt;bind_param(&quot;i&quot;, $cv_id);
-$stmt-&gt;execute();
-$result = $stmt-&gt;get_result();
-</code></pre>
-<p>MySQL hardening:</p>
-<pre><code class="language-text">- Không cấp FILE privilege cho app user.
-- Bật secure_file_priv.
-- Không cho MySQL ghi vào webroot.
-</code></pre>
-<p>Upload hardening:</p>
-<pre><code class="language-text">- Lưu file upload ngoài webroot.
-- Không cho thực thi PHP trong thư mục uploads.
-- Kiểm tra MIME/content thay vì chỉ extension.
-</code></pre>
-<p>Linux hardening:</p>
-<pre><code class="language-text">- Không set SUID cho csvtool.
-- Audit SUID binary định kỳ:
-  find / -perm -4000 -type f 2&gt;/dev/null
-</code></pre>
 </article>
       <nav class="article-toc" aria-label="Mục lục">
     <p class="toc-eyebrow">Mục lục bài viết</p>
     <ol>
-      <li class="toc-level-2"><a href="#1-challenge-info">1. Challenge Info</a></li><li class="toc-level-2"><a href="#2-recon-ban-dau">2. Recon Ban Đầu</a></li><li class="toc-level-2"><a href="#3-source-code-review">3. Source Code Review</a></li><li class="toc-level-3"><a href="#31-reset-otp-yeu">3.1. Reset OTP Yếu</a></li><li class="toc-level-3"><a href="#32-admin-preview-sql-injection">3.2. Admin Preview SQL Injection</a></li><li class="toc-level-3"><a href="#33-dieu-kien-dan-toi-rce">3.3. Điều Kiện Dẫn Tới RCE</a></li><li class="toc-level-3"><a href="#34-local-privilege-escalation">3.4. Local Privilege Escalation</a></li><li class="toc-level-2"><a href="#4-tim-username-admin">4. Tìm Username Admin</a></li><li class="toc-level-2"><a href="#5-brute-force-otp">5. Brute Force OTP</a></li><li class="toc-level-2"><a href="#6-sai-huong-candidatedemo-khong-phai-admin">6. Sai Hướng: candidate.demo Không Phải Admin</a></li><li class="toc-level-2"><a href="#7-admin-dashboard-va-part-1">7. Admin Dashboard Và Part 1</a></li><li class="toc-level-2"><a href="#8-khai-thac-sqli-o-previewphp">8. Khai Thác SQLi Ở preview.php</a></li><li class="toc-level-2"><a href="#9-xac-nhan-rce">9. Xác Nhận RCE</a></li><li class="toc-level-2"><a href="#10-doc-part-2">10. Đọc Part 2</a></li><li class="toc-level-2"><a href="#11-ghep-flag">11. Ghép Flag</a></li><li class="toc-level-2"><a href="#12-timeline-qua-trinh-solve">12. Timeline Quá Trình Solve</a></li><li class="toc-level-2"><a href="#13-root-cause">13. Root Cause</a></li><li class="toc-level-2"><a href="#14-cach-va">14. Cách Vá</a></li>
+      <li class="toc-level-2"><a href="#1-challenge-info">1. Challenge Info</a></li><li class="toc-level-2"><a href="#2-recon-ban-dau">2. Recon Ban Đầu</a></li><li class="toc-level-2"><a href="#3-source-code-review">3. Source Code Review</a></li><li class="toc-level-3"><a href="#31-reset-otp-yeu">3.1. Reset OTP Yếu</a></li><li class="toc-level-3"><a href="#32-admin-preview-sql-injection">3.2. Admin Preview SQL Injection</a></li><li class="toc-level-3"><a href="#33-dieu-kien-dan-toi-rce">3.3. Điều Kiện Dẫn Tới RCE</a></li><li class="toc-level-3"><a href="#34-local-privilege-escalation">3.4. Local Privilege Escalation</a></li><li class="toc-level-2"><a href="#4-tim-username-admin">4. Tìm Username Admin</a></li><li class="toc-level-2"><a href="#5-brute-force-otp">5. Brute Force OTP</a></li><li class="toc-level-2"><a href="#6-sai-huong-candidatedemo-khong-phai-admin">6. Sai Hướng: candidate.demo Không Phải Admin</a></li><li class="toc-level-2"><a href="#7-admin-dashboard-va-part-1">7. Admin Dashboard Và Part 1</a></li><li class="toc-level-2"><a href="#8-khai-thac-sqli-o-previewphp">8. Khai Thác SQLi Ở preview.php</a></li><li class="toc-level-2"><a href="#9-xac-nhan-rce">9. Xác Nhận RCE</a></li><li class="toc-level-2"><a href="#10-doc-part-2">10. Đọc Part 2</a></li><li class="toc-level-2"><a href="#11-ghep-flag">11. Ghép Flag</a></li><li class="toc-level-2"><a href="#12-timeline-qua-trinh-solve">12. Timeline Quá Trình Solve</a></li><li class="toc-level-2"><a href="#13-root-cause">13. Root Cause</a></li>
     </ol>
   </nav>
     </div>
-    <aside class="scope-note">
-      <strong>Phạm vi đạo đức.</strong>
-      Nội dung mô tả kỹ thuật trong môi trường CTF/lab được cấp quyền. Không áp dụng lên hệ thống thực khi chưa có sự cho phép rõ ràng.
-    </aside>
   </main>
   <footer>
     <p>Hoang Ngoc Lam · Web Application Security · Offensive Security</p>

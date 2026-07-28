@@ -5,68 +5,143 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#090b0b">
   <title>HVL | Hoang Ngoc Lam</title>
-  <meta name="description" content="Tách lớp decoy variation selector khỏi lớp thật: một cipher font ánh xạ codepoint emoji thành ký tự flag.">
+  <meta name="description" content="Bác bỏ variation-selector decoy và decode cipher font: cmap ánh xạ emoji thành glyph tạo nên flag.">
   <link rel="stylesheet" href="../../../static/css/writeup.css">
 </head>
 <body>
   <div class="noise" aria-hidden="true"></div>
   <header class="article-header">
     <a class="brand" href="../../../">HL<span>//</span>SEC</a>
-    <a class="back-link" href="../../../#writeups">← Tất cả writeup</a>
+    <a class="back-link" href="../../../events/">← Danh mục cuộc thi</a>
   </header>
   <main>
     <section class="article-hero">
       <div class="article-kicker"><span>V1T CTF 2026</span><span>Web / Misc</span></div>
       <h1>HVL</h1>
-      <p class="article-summary">Tách lớp decoy variation selector khỏi lớp thật: một cipher font ánh xạ codepoint emoji thành ký tự flag.</p>
+      <p class="article-summary">Bác bỏ variation-selector decoy và decode cipher font: cmap ánh xạ emoji thành glyph tạo nên flag.</p>
       <div class="article-meta">
         <span>2026-06-28</span>
-        <span>6 phút</span>
         <span>Medium</span>
-        <span>Tài liệu nhóm</span>
       </div>
       <div class="skill-tags"><span>Unicode</span><span>Font analysis</span><span>Cipher</span><span>DOM</span></div>
     </section>
-    <div class="source-note"><strong>Ghi nhận tác giả gốc:</strong> tungdlm99. Đây là tài liệu nhóm được biên tập lại bằng tiếng Việt; hồ sơ không nhận quyền tác giả thay cho nguồn gốc.</div>
     <div class="article-layout">
-      <article class="writeup-body"><blockquote>
-<p><strong>Ghi nhận nguồn:</strong> bài gốc trong kho tư liệu mang tác giả <code>tungdlm99</code>. Bản tiếng Việt này là phần biên tập tóm lược cho kho kiến thức của đội.</p>
-</blockquote>
-<h2 id="pham-vi-va-muc-tieu">Phạm vi và mục tiêu</h2>
-<p>Trang web hiển thị một chuỗi emoji tưởng như chỉ là trò đánh lạc hướng Unicode. Mục tiêu thật nằm trong font tùy biến được tải bởi trang.</p>
-<h2 id="tom-tat-huong-giai">Tóm tắt hướng giải</h2>
-<pre><code class="language-text">Quan sát DOM và network
-  → phát hiện variation selectors là decoy
-  → tải và phân tích custom font
-  → ánh xạ glyph/codepoint emoji
-  → dựng substitution table
-  → giải mã chuỗi hiển thị thành flag
+      <article class="writeup-body"><h2 id="tom-tat">Tóm tắt</h2>
+<pre><code class="language-text">embedded SRT
+  -&gt; variation selectors giải ra &quot;hello sir&quot; (decoy)
+  -&gt; inspect custom font
+  -&gt; cmap ánh xạ emoji codepoint sang glyph chữ cái/số
+  -&gt; giữ đúng thứ tự emoji trong SRT
+  -&gt; ghép thành flag
 </code></pre>
-<h2 id="phan-tich-ky-thuat">Phân tích kỹ thuật</h2>
-<p>Variation selector vô hình khiến việc copy/paste và so sánh chuỗi trở nên nhiễu, nhưng không trực tiếp chứa flag. Network trace cho thấy tài nguyên font bất thường; bảng cmap của font ánh xạ các codepoint emoji sang glyph có hình dạng ký tự khác.</p>
-<p>Khi tách nội dung logic khỏi cách trình bày, bài toán trở thành substitution cipher. Script chỉ cần đọc mapping trong font, lấy chuỗi codepoint từ DOM và thay thế theo bảng tương ứng.</p>
-<h2 id="tac-dong">Tác động</h2>
-<p>Đây là bài misc/web về data representation hơn là lỗ hổng bảo mật truyền thống. Nó rèn khả năng phân biệt dữ liệu, encoding và render layer.</p>
-<h2 id="khuyen-nghi-ky-thuat">Khuyến nghị kỹ thuật</h2>
-<ul>
-<li>Khi điều tra nội dung bất thường, so sánh DOM text, codepoint và glyph hiển thị.</li>
-<li>Kiểm tra toàn bộ asset tải từ network, không chỉ JavaScript.</li>
-<li>Dùng công cụ font inspection thay vì suy đoán từ ảnh chụp.</li>
-</ul>
-<h2 id="bai-hoc">Bài học</h2>
-<p>Thứ nhìn thấy trên màn hình không nhất thiết là dữ liệu thật. Browser rendering là một pipeline có nhiều lớp và mỗi lớp đều có thể chứa manh mối.</p>
+<h2 id="1-decoy-variation-selector">1. Decoy variation selector</h2>
+<p>Trong <code>embeddedSrt</code>, cue có emoji lửa kèm một chuỗi Unicode vô hình. Các codepoint nằm trong Variation Selectors và Variation Selectors Supplement có thể mã hóa bytes.</p>
+<pre><code class="language-text">U+E0158 U+E0155 U+E015C U+E015C U+E015F U+E0110 U+E0163 U+E0159 U+E0162
+    h       e       l       l       o      _       s       i       r
+</code></pre>
+<p>Kết quả là <code>hello sir</code>. Chuỗi này đúng là hidden data nhưng không có format <code>v1t{...}</code>, nên chỉ là decoy.</p>
+<h2 id="2-artifact-quyet-dinh-custom-font">2. Artifact quyết định: custom font</h2>
+<p>Asset <code>NotoSans-Regular.ttf</code> không phải Noto Sans thông thường. Bảng name cho thấy:</p>
+<pre><code class="language-text">nameID 1: Emoji To AZ
+nameID 3: Emoji To AZ Regular
+</code></pre>
+<p>Font là substitution cipher: bảng <code>cmap</code> map emoji codepoint sang glyph tên chữ cái, số, dấu gạch dưới và brace. Browser render caption bằng font này, nên emoji trong DOM xuất hiện như flag trên màn hình.</p>
+<h2 id="3-bang-mapping-can-thiet">3. Bảng mapping cần thiết</h2>
+<table>
+<thead>
+<tr>
+<th>Emoji</th>
+<th>Glyph name</th>
+<th>Ký tự</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>😀</td>
+<td><code>v</code></td>
+<td><code>v</code></td>
+</tr>
+<tr>
+<td>😃</td>
+<td><code>one</code></td>
+<td><code>1</code></td>
+</tr>
+<tr>
+<td>😄</td>
+<td><code>t</code></td>
+<td><code>t</code></td>
+</tr>
+<tr>
+<td>😁</td>
+<td><code>braceleft</code></td>
+<td><code>{</code></td>
+</tr>
+<tr>
+<td>😅</td>
+<td><code>zero</code></td>
+<td><code>0</code></td>
+</tr>
+<tr>
+<td>😂</td>
+<td><code>four</code></td>
+<td><code>4</code></td>
+</tr>
+<tr>
+<td>🥲</td>
+<td><code>underscore</code></td>
+<td><code>_</code></td>
+</tr>
+<tr>
+<td>😍</td>
+<td><code>braceright</code></td>
+<td><code>}</code></td>
+</tr>
+</tbody></table>
+<p>Các glyph một ký tự như <code>v</code>, <code>g</code>, <code>m</code> dùng trực tiếp. Glyph name như <code>one</code>, <code>four</code>, <code>braceleft</code> phải đổi sang character tương ứng.</p>
+<h2 id="4-decoder-tai-hien">4. Decoder tái hiện</h2>
+<p>Tệp decoder: <a href="../../../static/img/v1t/hvl/assets/hvl-decode.py">hvl-decode.py</a>.</p>
+<pre><code class="language-python">import re
+from fontTools.ttLib import TTFont
+
+font = TTFont(&quot;NotoSans-Regular.ttf&quot;)
+cmap = font.getBestCmap()
+names = {
+    &quot;braceleft&quot;: &quot;{&quot;, &quot;braceright&quot;: &quot;}&quot;, &quot;underscore&quot;: &quot;_&quot;,
+    &quot;zero&quot;: &quot;0&quot;, &quot;one&quot;: &quot;1&quot;, &quot;two&quot;: &quot;2&quot;, &quot;three&quot;: &quot;3&quot;,
+    &quot;four&quot;: &quot;4&quot;, &quot;five&quot;: &quot;5&quot;, &quot;six&quot;: &quot;6&quot;, &quot;seven&quot;: &quot;7&quot;,
+    &quot;eight&quot;: &quot;8&quot;, &quot;nine&quot;: &quot;9&quot;,
+}
+
+html = open(&quot;index.html&quot;, encoding=&quot;utf-8&quot;).read()
+srt = re.search(r&#39;const embeddedSrt = &quot;(.*?)&quot;;&#39;, html, re.S).group(1)
+srt = re.sub(
+    r&quot;\\u([0-9a-fA-F]{4})&quot;,
+    lambda m: chr(int(m.group(1), 16)),
+    srt,
+)
+
+flag = &quot;&quot;.join(
+    names.get(cmap[ord(ch)], cmap[ord(ch)])
+    for ch in srt
+    if ord(ch) &gt;= 0x1F000 and ord(ch) in cmap
+)
+print(flag)
+</code></pre>
+<p>Filter chỉ giữ codepoint emoji có trong <code>cmap</code>. Nếu đưa toàn bộ Latin text hoặc variation selector decoy vào decoder, output sẽ sai hoặc có <code>KeyError</code>.</p>
+<h2 id="dau-vet-kiem-chung">Dấu vết kiểm chứng</h2>
+<pre><code class="language-text">$ python3 decode.py
+v1t{g04t_mck_hvl}
+</code></pre>
+<h2 id="flag">Flag</h2>
+<pre><code class="language-text">v1t{g04t_mck_hvl}
+</code></pre>
 </article>
       <nav class="article-toc" aria-label="Mục lục">
     <p class="toc-eyebrow">Mục lục bài viết</p>
     <ol>
-      <li class="toc-level-2"><a href="#pham-vi-va-muc-tieu">Phạm vi và mục tiêu</a></li><li class="toc-level-2"><a href="#tom-tat-huong-giai">Tóm tắt hướng giải</a></li><li class="toc-level-2"><a href="#phan-tich-ky-thuat">Phân tích kỹ thuật</a></li><li class="toc-level-2"><a href="#tac-dong">Tác động</a></li><li class="toc-level-2"><a href="#khuyen-nghi-ky-thuat">Khuyến nghị kỹ thuật</a></li><li class="toc-level-2"><a href="#bai-hoc">Bài học</a></li>
+      <li class="toc-level-2"><a href="#tom-tat">Tóm tắt</a></li><li class="toc-level-2"><a href="#1-decoy-variation-selector">1. Decoy variation selector</a></li><li class="toc-level-2"><a href="#2-artifact-quyet-dinh-custom-font">2. Artifact quyết định: custom font</a></li><li class="toc-level-2"><a href="#3-bang-mapping-can-thiet">3. Bảng mapping cần thiết</a></li><li class="toc-level-2"><a href="#4-decoder-tai-hien">4. Decoder tái hiện</a></li><li class="toc-level-2"><a href="#dau-vet-kiem-chung">Dấu vết kiểm chứng</a></li><li class="toc-level-2"><a href="#flag">Flag</a></li>
     </ol>
   </nav>
     </div>
-    <aside class="scope-note">
-      <strong>Phạm vi đạo đức.</strong>
-      Nội dung mô tả kỹ thuật trong môi trường CTF/lab được cấp quyền. Không áp dụng lên hệ thống thực khi chưa có sự cho phép rõ ràng.
-    </aside>
   </main>
   <footer>
     <p>Hoang Ngoc Lam · Web Application Security · Offensive Security</p>

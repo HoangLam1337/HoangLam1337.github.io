@@ -12,7 +12,7 @@
   <div class="noise" aria-hidden="true"></div>
   <header class="article-header">
     <a class="brand" href="../../../">HL<span>//</span>SEC</a>
-    <a class="back-link" href="../../../#writeups">← Tất cả writeup</a>
+    <a class="back-link" href="../../../events/">← Danh mục cuộc thi</a>
   </header>
   <main>
     <section class="article-hero">
@@ -21,18 +21,12 @@
       <p class="article-summary">Information disclosure qua đường dẫn phân biệt hoa thường, password reuse và credential exposure trong hệ thống mail nội bộ.</p>
       <div class="article-meta">
         <span>2026-07-19</span>
-        <span>13 phút</span>
         <span>Medium</span>
-        <span>Hoàn tất</span>
       </div>
       <div class="skill-tags"><span>Information disclosure</span><span>Password reuse</span><span>Credential exposure</span></div>
     </section>
-    
     <div class="article-layout">
       <article class="writeup-body"><p><strong>Challenge:</strong> LYKN Corp<br><strong>Category:</strong> Web<br><strong>Mục tiêu:</strong> Tìm bí mật trong hệ thống mail nội bộ/onboarding portal.<br><strong>Flag:</strong> <code>LYKNCTF{4c49268d163c41368327986a1c8a200c}</code></p>
-<blockquote>
-<p>Ghi chú: Writeup này được viết lại theo đúng quá trình phân tích trong lab/CTF. Chỉ áp dụng các kỹ thuật này trong môi trường được phép kiểm thử.</p>
-</blockquote>
 <hr>
 <h2 id="1-tom-tat-luong-khai-thac">1. Tóm tắt luồng khai thác</h2>
 <p>Chuỗi khai thác cuối cùng:</p>
@@ -267,45 +261,14 @@ curl -i -c admin_cookie.txt -s -L   -d &quot;username=admin&quot;   -d &quot;pas
 curl -s -b admin_cookie.txt &quot;$BASE/admin&quot;
 </code></pre>
 <hr>
-<h2 id="10-tu-duy-rut-ra">10. Tư duy rút ra</h2>
-<h3 id="101-robotstxt-la-hint-khong-phai-bao-mat">10.1 robots.txt là hint, không phải bảo mật</h3>
-<p><code>Disallow: /backup</code> không ngăn người dùng truy cập. Nó chỉ bảo crawler không index.</p>
-<h3 id="102-luon-thu-bien-the-chu-hoathuong">10.2 Luôn thử biến thể chữ hoa/thường</h3>
-<p><code>/backup</code> bị chặn nhưng <code>/Backup/</code> mở được. Đây là lỗi cấu hình rất thực tế khi rule chặn và filesystem/app xử lý path không đồng nhất.</p>
-<h3 id="103-khong-sa-da-vao-rabbit-hole">10.3 Không sa đà vào rabbit hole</h3>
-<p>Ta đã kiểm tra nhiều hướng:</p>
-<pre><code class="language-text">IDOR /email/&lt;id&gt;
-SSTI trong compose
-Mass assignment qua compose/send
-SQLi login
-Header bypass /admin
-Forge Flask cookie
-</code></pre>
-<p>Những hướng này có dấu hiệu đáng nghi, nhưng khi test không ra thì nên quay lại dữ kiện chắc chắn: <strong>tài khoản, email nội bộ, người gửi, password reuse</strong>.</p>
-<h3 id="104-credential-reuse-rat-nguy-hiem">10.4 Credential reuse rất nguy hiểm</h3>
-<p>Một password mặc định <code>Welcome123!</code> của nhân viên mới lại dùng được cho <code>minh.le</code>. Đây là bước pivot quan trọng nhất.</p>
-<h3 id="105-khong-chia-se-admin-password-qua-email">10.5 Không chia sẻ admin password qua email</h3>
-<p>Admin credential bị lộ trong email nội bộ. Trong thực tế, đây là lỗi vận hành nghiêm trọng. Nên dùng vault/password manager, rotate secret, MFA, và audit access.</p>
-<hr>
-<h2 id="11-ket-luan">11. Kết luận</h2>
-<p>Bài LYKN Corp không yêu cầu khai thác kỹ thuật phức tạp như RCE hay crack Flask secret. Bài tập trung vào tư duy pentest cơ bản nhưng rất quan trọng:</p>
-<pre><code class="language-text">Recon kỹ → đọc hint → khai thác backup leak → dùng credential → enum user nội bộ → password reuse → đọc email nhạy cảm → admin access
-</code></pre>
-<p>Flag cuối:</p>
-<pre><code class="language-text">LYKNCTF{4c49268d163c41368327986a1c8a200c}
-</code></pre>
 </article>
       <nav class="article-toc" aria-label="Mục lục">
     <p class="toc-eyebrow">Mục lục bài viết</p>
     <ol>
-      <li class="toc-level-2"><a href="#1-tom-tat-luong-khai-thac">1. Tóm tắt luồng khai thác</a></li><li class="toc-level-2"><a href="#2-recon-ban-dau">2. Recon ban đầu</a></li><li class="toc-level-2"><a href="#3-robotstxt-va-loi-case-sensitive-path">3. robots.txt và lỗi case-sensitive path</a></li><li class="toc-level-2"><a href="#4-login-tai-khoan-nhan-vien-moi">4. Login tài khoản nhân viên mới</a></li><li class="toc-level-2"><a href="#5-kiem-tra-cac-huong-phurabbit-hole">5. Kiểm tra các hướng phụ/rabbit hole</a></li><li class="toc-level-3"><a href="#51-flask-session-co-role">5.1 Flask session có role</a></li><li class="toc-level-3"><a href="#52-idor-emailltidgt-khong-phai-huong-chinh">5.2 IDOR /email/&amp;lt;id&amp;gt; không phải hướng chính</a></li><li class="toc-level-3"><a href="#53-detailsheaders-khong-phai-endpoint">5.3 Details/Headers không phải endpoint</a></li><li class="toc-level-3"><a href="#54-compose-khong-co-ssti">5.4 Compose không có SSTI</a></li><li class="toc-level-3"><a href="#55-mass-assignment-qua-composesend-khong-thanh-cong">5.5 Mass assignment qua /compose/send không thành công</a></li><li class="toc-level-3"><a href="#56-sqli-login-co-ban-khong-thanh-cong">5.6 SQLi login cơ bản không thành công</a></li><li class="toc-level-2"><a href="#6-pivot-quan-trong-password-reuse-voi-minh-le">6. Pivot quan trọng: password reuse với Minh Le</a></li><li class="toc-level-2"><a href="#7-doc-mail-cua-minh-le-de-lay-admin-credential">7. Đọc mail của Minh Le để lấy admin credential</a></li><li class="toc-level-2"><a href="#8-login-admin-va-lay-flag">8. Login admin và lấy flag</a></li><li class="toc-level-2"><a href="#9-cac-lenh-khai-thac-chinh">9. Các lệnh khai thác chính</a></li><li class="toc-level-2"><a href="#10-tu-duy-rut-ra">10. Tư duy rút ra</a></li><li class="toc-level-3"><a href="#101-robotstxt-la-hint-khong-phai-bao-mat">10.1 robots.txt là hint, không phải bảo mật</a></li><li class="toc-level-3"><a href="#102-luon-thu-bien-the-chu-hoathuong">10.2 Luôn thử biến thể chữ hoa/thường</a></li><li class="toc-level-3"><a href="#103-khong-sa-da-vao-rabbit-hole">10.3 Không sa đà vào rabbit hole</a></li><li class="toc-level-3"><a href="#104-credential-reuse-rat-nguy-hiem">10.4 Credential reuse rất nguy hiểm</a></li><li class="toc-level-3"><a href="#105-khong-chia-se-admin-password-qua-email">10.5 Không chia sẻ admin password qua email</a></li><li class="toc-level-2"><a href="#11-ket-luan">11. Kết luận</a></li>
+      <li class="toc-level-2"><a href="#1-tom-tat-luong-khai-thac">1. Tóm tắt luồng khai thác</a></li><li class="toc-level-2"><a href="#2-recon-ban-dau">2. Recon ban đầu</a></li><li class="toc-level-2"><a href="#3-robotstxt-va-loi-case-sensitive-path">3. robots.txt và lỗi case-sensitive path</a></li><li class="toc-level-2"><a href="#4-login-tai-khoan-nhan-vien-moi">4. Login tài khoản nhân viên mới</a></li><li class="toc-level-2"><a href="#5-kiem-tra-cac-huong-phurabbit-hole">5. Kiểm tra các hướng phụ/rabbit hole</a></li><li class="toc-level-3"><a href="#51-flask-session-co-role">5.1 Flask session có role</a></li><li class="toc-level-3"><a href="#52-idor-emailltidgt-khong-phai-huong-chinh">5.2 IDOR /email/&amp;lt;id&amp;gt; không phải hướng chính</a></li><li class="toc-level-3"><a href="#53-detailsheaders-khong-phai-endpoint">5.3 Details/Headers không phải endpoint</a></li><li class="toc-level-3"><a href="#54-compose-khong-co-ssti">5.4 Compose không có SSTI</a></li><li class="toc-level-3"><a href="#55-mass-assignment-qua-composesend-khong-thanh-cong">5.5 Mass assignment qua /compose/send không thành công</a></li><li class="toc-level-3"><a href="#56-sqli-login-co-ban-khong-thanh-cong">5.6 SQLi login cơ bản không thành công</a></li><li class="toc-level-2"><a href="#6-pivot-quan-trong-password-reuse-voi-minh-le">6. Pivot quan trọng: password reuse với Minh Le</a></li><li class="toc-level-2"><a href="#7-doc-mail-cua-minh-le-de-lay-admin-credential">7. Đọc mail của Minh Le để lấy admin credential</a></li><li class="toc-level-2"><a href="#8-login-admin-va-lay-flag">8. Login admin và lấy flag</a></li><li class="toc-level-2"><a href="#9-cac-lenh-khai-thac-chinh">9. Các lệnh khai thác chính</a></li>
     </ol>
   </nav>
     </div>
-    <aside class="scope-note">
-      <strong>Phạm vi đạo đức.</strong>
-      Nội dung mô tả kỹ thuật trong môi trường CTF/lab được cấp quyền. Không áp dụng lên hệ thống thực khi chưa có sự cho phép rõ ràng.
-    </aside>
   </main>
   <footer>
     <p>Hoang Ngoc Lam · Web Application Security · Offensive Security</p>

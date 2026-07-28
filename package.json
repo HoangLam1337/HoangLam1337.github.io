@@ -1,0 +1,17 @@
+{
+  "name": "hoang-ngoc-lam-security-portfolio",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "content:build": "node scripts/generate-writeups.mjs && node scripts/generate-home.mjs --events-only",
+    "home:build": "node scripts/generate-home.mjs",
+    "test": "npm run content:build && node --test tests/rendered-html.test.mjs"
+  },
+  "dependencies": {
+    "marked": "^16.4.2"
+  },
+  "type": "module"
+}

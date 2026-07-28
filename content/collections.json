@@ -1,0 +1,74 @@
+[
+  {
+    "slug": "ine-capture-the-flag-2026",
+    "type": "Cuộc thi CTF",
+    "title": "INE Capture The Flag 2026",
+    "date": "27.07.2026",
+    "rank": "#08 Worldwide",
+    "evidenceImage": "ine-rank-8.jpg",
+    "evidenceAlt": "Ảnh hồ sơ INE Capture The Flag ghi nhận hạng 8",
+    "description": "Ba lab theo mô hình doanh nghiệp: Web/API, cloud-native và AI security. Mỗi bài đi từ mapping bề mặt tấn công đến chuỗi khai thác có bằng chứng.",
+    "events": ["ine"],
+    "tags": ["Web", "API", "Cloud", "AI Security"]
+  },
+  {
+    "slug": "lykn-ctf-2026",
+    "type": "Cuộc thi CTF",
+    "title": "LYKN CTF 2026",
+    "date": "19.07.2026",
+    "rank": "06 / 658",
+    "evidenceImage": "lykn-rank-6.png",
+    "evidenceAlt": "Chứng nhận LYKN CTF 2026 ghi nhận hạng 6 trên 658 đội",
+    "description": "Tám bài Web, Crypto và Cloud: session forgery, SQL injection, file write, SSRF, SSTI và các luồng pivot trong môi trường CTF.",
+    "events": ["lyknctf"],
+    "tags": ["Web", "Crypto", "SSRF", "RCE"]
+  },
+  {
+    "slug": "v1t-ctf-2026",
+    "type": "Cuộc thi CTF",
+    "title": "V1T CTF 2026",
+    "date": "28.06.2026",
+    "rank": "15 / 951",
+    "evidenceImage": "v1t-rank-15.png",
+    "evidenceAlt": "Chứng nhận V1T CTF 2026 ghi nhận hạng 15 trên 951 đội",
+    "description": "Sáu bài Web, Reverse và Misc có PoC, output xác thực và flag: multi-proxy, Vue injection, Symfony fragment, WASM và font cipher.",
+    "events": ["v1t"],
+    "tags": ["Web", "Reverse", "WASM", "HTTP/2"]
+  },
+  {
+    "slug": "web-exploitation",
+    "type": "Tuyển tập kỹ thuật",
+    "title": "Web Exploitation",
+    "date": "2026",
+    "description": "Các exploit chain tập trung vào HTTP, authentication, authorization, template injection, command injection và server-side request handling.",
+    "slugs": [
+      "nexacorp-zero-credentials",
+      "vulncorp-ai-security",
+      "thinkmore",
+      "fu-career",
+      "ocr",
+      "freebie",
+      "duck-smuzzle",
+      "duck-wiki",
+      "anime-shop",
+      "duck-nettool-revenge"
+    ],
+    "tags": ["SSRF", "JWT", "SSTI", "RCE"]
+  },
+  {
+    "slug": "api-cloud-ai-security",
+    "type": "Tuyển tập kỹ thuật",
+    "title": "API, Cloud & AI Security",
+    "date": "2026",
+    "description": "Những bài có API trust boundary, cloud metadata, CI/CD, registry, prompt injection và chuỗi token/secret làm primitive cho stage kế tiếp.",
+    "slugs": [
+      "nexacorp-zero-credentials",
+      "nimbusstack-poisoned-pipeline",
+      "vulncorp-ai-security",
+      "let-this-come-to-all-of-you",
+      "duck-smuzzle",
+      "anime-shop"
+    ],
+    "tags": ["API", "Cloud", "CI/CD", "AI Security"]
+  }
+]

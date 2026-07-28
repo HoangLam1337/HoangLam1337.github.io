@@ -12,7 +12,7 @@
   <div class="noise" aria-hidden="true"></div>
   <header class="article-header">
     <a class="brand" href="../../../">HL<span>//</span>SEC</a>
-    <a class="back-link" href="../../../#writeups">← Tất cả writeup</a>
+    <a class="back-link" href="../../../events/">← Danh mục cuộc thi</a>
   </header>
   <main>
     <section class="article-hero">
@@ -21,18 +21,12 @@
       <p class="article-summary">Phân tích luồng OCR, fuzz extension cũ, bypass bộ lọc nội dung và biến tính năng lưu note thành ghi file thực thi phía server.</p>
       <div class="article-meta">
         <span>2026-07-19</span>
-        <span>15 phút</span>
         <span>425 điểm</span>
-        <span>Hoàn tất</span>
       </div>
       <div class="skill-tags"><span>File write</span><span>Extension bypass</span><span>OCR</span><span>PHP</span><span>RCE</span></div>
     </section>
-    
     <div class="article-layout">
-      <article class="writeup-body"><blockquote>
-<p>Mục tiêu bài viết: trình bày lại quá trình phân tích một thử thách Web CTF theo hướng phù hợp để đưa lên blog/portfolio xin intern pentest. Nội dung chỉ áp dụng trong môi trường CTF được cấp quyền.</p>
-</blockquote>
-<h2 id="1-thong-tin-thu-thach">1. Thông tin thử thách</h2>
+      <article class="writeup-body"><h2 id="1-thong-tin-thu-thach">1. Thông tin thử thách</h2>
 <ul>
 <li><strong>Tên challenge:</strong> OCR</li>
 <li><strong>Category:</strong> Web</li>
@@ -244,36 +238,6 @@ curl -i &quot;$BASE/saved/flag.php5&quot;
 <li><strong>Content filter phân biệt hoa/thường</strong>: chặn <code>&lt;?php</code> nhưng không chặn <code>&lt;?PHP</code>.</li>
 <li><strong>Không tách biệt upload directory khỏi execution</strong>: thư mục lưu note vẫn có khả năng thực thi code.</li>
 </ol>
-<h2 id="11-cach-va-loi">11. Cách vá lỗi</h2>
-<p>Một số hướng phòng thủ đúng hơn:</p>
-<ul>
-<li>Không bao giờ cho thư mục upload/note có quyền execute script.</li>
-<li>Cấu hình web server để <code>/saved/</code> chỉ serve static text, không chạy PHP.</li>
-<li>Dùng allowlist extension thay vì blacklist, ví dụ chỉ cho <code>.txt</code>, <code>.md</code>, <code>.log</code>.</li>
-<li>Đổi tên file server-side, không dùng trực tiếp filename từ user.</li>
-<li>Lưu nội dung vào database hoặc object storage thay vì webroot.</li>
-<li>Nếu bắt buộc lưu file, đặt ngoài document root.</li>
-<li>Content filter không nên là lớp bảo vệ chính; lỗi cấu hình execution mới là nguyên nhân nguy hiểm nhất.</li>
-</ul>
-<p>Ví dụ cấu hình Apache an toàn hơn cho thư mục upload:</p>
-<pre><code class="language-apache">&lt;Directory /var/www/html/saved&gt;
-    php_admin_flag engine off
-    Options -ExecCGI
-    RemoveHandler .php .php3 .php4 .php5 .phtml .phar
-&lt;/Directory&gt;
-</code></pre>
-<h2 id="12-bai-hoc-pentest-rut-ra">12. Bài học pentest rút ra</h2>
-<p>Khi gặp một chức năng “save file” trong web app, nên kiểm tra theo thứ tự:</p>
-<pre><code class="language-text">1. File được lưu ở đâu?
-2. Có truy cập trực tiếp qua URL được không?
-3. Filename có do user kiểm soát không?
-4. Extension nào được phép?
-5. Web server xử lý extension đó như static hay executable?
-6. Có content filter không?
-7. Filter có phân biệt hoa/thường không?
-8. Có legacy extension hoặc legacy compatibility không?
-</code></pre>
-<p>Trong bài này, hint “executable note extensions are blocked” không có nghĩa là an toàn. Nó là dấu hiệu để test xem <strong>chặn bằng blacklist hay allowlist</strong>. Khi blacklist thiếu <code>.php5</code>, kết hợp với PHP handler, ta biến note bình thường thành file PHP thực thi được.</p>
 <h2 id="13-timeline-lenh-chinh">13. Timeline lệnh chính</h2>
 <pre><code class="language-bash"># 1. Tạo note thường
 ocr_save2 &quot;HELLO123&quot; &quot;test.txt&quot;
@@ -300,28 +264,14 @@ curl &quot;$BASE/saved/check.txt&quot;
 ocr_save2 &quot;$PAY&quot; &quot;flag.php5&quot;
 curl -i &quot;$BASE/saved/flag.php5&quot;
 </code></pre>
-<h2 id="14-ket-luan">14. Kết luận</h2>
-<p>Đây là một challenge web rất hay vì nó không yêu cầu kỹ thuật quá phức tạp, nhưng buộc người làm phải đi đúng tư duy pentest:</p>
-<ul>
-<li>Hiểu chức năng trước khi exploit.</li>
-<li>Không đoán payload ngay từ đầu.</li>
-<li>Kiểm chứng từng giả thuyết bằng curl.</li>
-<li>Fuzz filter theo hướng có mục tiêu.</li>
-<li>Tận dụng hint trong UI để suy luận root cause.</li>
-</ul>
-<p>Khai thác cuối cùng là kết quả của chuỗi lỗi nhỏ: ghi file public + extension blacklist thiếu + PHP legacy extension + content filter case-sensitive.</p>
 </article>
       <nav class="article-toc" aria-label="Mục lục">
     <p class="toc-eyebrow">Mục lục bài viết</p>
     <ol>
-      <li class="toc-level-2"><a href="#1-thong-tin-thu-thach">1. Thông tin thử thách</a></li><li class="toc-level-2"><a href="#2-recon-ban-dau">2. Recon ban đầu</a></li><li class="toc-level-2"><a href="#3-phan-tich-luong-hoat-dong-cua-app">3. Phân tích luồng hoạt động của app</a></li><li class="toc-level-2"><a href="#4-tao-anh-ocr-bang-script">4. Tạo ảnh OCR bằng script</a></li><li class="toc-level-2"><a href="#5-kiem-tra-file-saved-co-public-khong">5. Kiểm tra file saved có public không</a></li><li class="toc-level-2"><a href="#6-fuzz-filename-va-extension">6. Fuzz filename và extension</a></li><li class="toc-level-2"><a href="#7-bypass-filter-noi-dung">7. Bypass filter nội dung</a></li><li class="toc-level-2"><a href="#8-van-de-ocr-doc-sai-payload">8. Vấn đề OCR đọc sai payload</a></li><li class="toc-level-2"><a href="#9-khai-thac-cuoi-cung">9. Khai thác cuối cùng</a></li><li class="toc-level-2"><a href="#10-root-cause">10. Root cause</a></li><li class="toc-level-2"><a href="#11-cach-va-loi">11. Cách vá lỗi</a></li><li class="toc-level-2"><a href="#12-bai-hoc-pentest-rut-ra">12. Bài học pentest rút ra</a></li><li class="toc-level-2"><a href="#13-timeline-lenh-chinh">13. Timeline lệnh chính</a></li><li class="toc-level-2"><a href="#14-ket-luan">14. Kết luận</a></li>
+      <li class="toc-level-2"><a href="#1-thong-tin-thu-thach">1. Thông tin thử thách</a></li><li class="toc-level-2"><a href="#2-recon-ban-dau">2. Recon ban đầu</a></li><li class="toc-level-2"><a href="#3-phan-tich-luong-hoat-dong-cua-app">3. Phân tích luồng hoạt động của app</a></li><li class="toc-level-2"><a href="#4-tao-anh-ocr-bang-script">4. Tạo ảnh OCR bằng script</a></li><li class="toc-level-2"><a href="#5-kiem-tra-file-saved-co-public-khong">5. Kiểm tra file saved có public không</a></li><li class="toc-level-2"><a href="#6-fuzz-filename-va-extension">6. Fuzz filename và extension</a></li><li class="toc-level-2"><a href="#7-bypass-filter-noi-dung">7. Bypass filter nội dung</a></li><li class="toc-level-2"><a href="#8-van-de-ocr-doc-sai-payload">8. Vấn đề OCR đọc sai payload</a></li><li class="toc-level-2"><a href="#9-khai-thac-cuoi-cung">9. Khai thác cuối cùng</a></li><li class="toc-level-2"><a href="#10-root-cause">10. Root cause</a></li><li class="toc-level-2"><a href="#13-timeline-lenh-chinh">13. Timeline lệnh chính</a></li>
     </ol>
   </nav>
     </div>
-    <aside class="scope-note">
-      <strong>Phạm vi đạo đức.</strong>
-      Nội dung mô tả kỹ thuật trong môi trường CTF/lab được cấp quyền. Không áp dụng lên hệ thống thực khi chưa có sự cho phép rõ ràng.
-    </aside>
   </main>
   <footer>
     <p>Hoang Ngoc Lam · Web Application Security · Offensive Security</p>

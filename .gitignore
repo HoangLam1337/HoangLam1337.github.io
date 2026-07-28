@@ -3,26 +3,7 @@ Thumbs.db
 .idea/
 .vscode/
 
-# Legacy source/build files kept locally for recovery, not published to GitHub.
-/.github/
-/.openai/
-/.vinext/
-/.wrangler/
-/app/
-/build/
-/content/
-/dist/
-/node_modules/
-/pages-dist/
-/public/
-/scripts/
-/source-materials/
-/tests/
-/worker/
-/eslint.config.mjs
-/next.config.ts
-/package-lock.json
-/package.json
-/postcss.config.mjs
-/tsconfig.json
-/vite.config.ts
+# Máy cục bộ và tài liệu tham khảo gốc; các file HTML/CSS/Markdown cần cho blog
+# vẫn được theo dõi để GitHub Pages phục vụ trực tiếp.
+node_modules/
+source-materials/

@@ -1,1 +1,330 @@
-<!DOCTYPE html><html lang="vi"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="static/css/home.css"><title>Hoang Ngoc Lam | Offensive Security &amp; CTF Writeups</title><meta name="description" content="Portfolio Pentest, Web Application Security và kho 17 writeup CTF bằng tiếng Việt của Hoang Ngoc Lam."/><meta name="keywords" content="Hoang Ngoc Lam,Pentester,Web Application Security,API Security,CTF Writeup,Cyber Security"/><meta name="author" content="Hoang Ngoc Lam"/><meta property="og:title" content="Hoang Ngoc Lam | Offensive Security &amp; CTF Writeups"/><meta property="og:description" content="Pentest portfolio, Web/API Security và 17 case study CTF có evidence rõ ràng."/><meta property="og:url" content="https://hoanglam1337.github.io"/><meta property="og:site_name" content="Hoang Ngoc Lam · Offensive Security"/><meta property="og:type" content="website"/><meta property="og:locale" content="vi_VN"/><meta property="og:image" content="og.png"/><meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/><meta property="og:image:alt" content="Hoang Ngoc Lam - Offensive Security and CTF Writeups"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="Hoang Ngoc Lam | Offensive Security &amp; CTF Writeups"/><meta name="twitter:description" content="Pentest portfolio, Web/API Security và 17 case study CTF có evidence rõ ràng."/><meta name="twitter:image" content="og.png"/><link rel="shortcut icon" href="https://hoanglam1337.github.io/og.png"/><link rel="icon" href="https://hoanglam1337.github.io/og.png"/></head><body><header class="site-header"><a class="brand" href="#top" aria-label="Về đầu trang">HL<span>//</span>SEC</a><nav aria-label="Điều hướng chính"><a href="#profile">Hồ sơ</a><a href="#writeups">Writeups</a><a href="#achievements">Thành tích</a><a href="#contact">Liên hệ</a></nav><a class="header-cta" href="mailto:lamnhoang7805@gmail.com">Open to work</a></header><main id="top"><section class="hero section-shell"><div class="hero-copy"><p class="eyebrow"><span class="status-dot" aria-hidden="true"></span>Ho Chi Minh City · Pentester Intern</p><h1>Pentest the<br/><span>assumptions.</span></h1><p class="hero-lede">Tôi là <strong>Hoang Ngoc Lam</strong>, sinh viên An toàn thông tin tập trung vào Web Application Security, API Security và cách ghép nhiều lỗi nhỏ thành một attack chain có tác động rõ ràng.</p><div class="hero-actions"><a class="primary-button" href="#writeups">Xem 17 writeup <span aria-hidden="true">↓</span></a><a class="text-link" href="https://github.com/HoangLam1337" target="_blank" rel="noreferrer">github.com/HoangLam1337 ↗</a></div></div><div class="hero-console" aria-label="Hồ sơ năng lực tóm tắt"><div class="console-bar"><span></span><span></span><span></span><p>operator.profile</p></div><div class="console-content"><p><span class="prompt">λ</span> whoami</p><div class="console-name">hoanglam1337</div><p><span class="prompt">λ</span> cat focus.txt</p><ul><li>web_application_security</li><li>api_penetration_testing</li><li>offensive_security_research</li><li>technical_reporting</li></ul><p><span class="prompt">λ</span> status</p><p class="console-status">READY_FOR_INTERNSHIP</p></div><div class="console-scan" aria-hidden="true"></div></div></section><section class="stats-band" aria-label="Thành tích nổi bật"><div class="section-shell stats-grid"><div class="stat"><strong>#08</strong><span>INE CTF · Worldwide</span></div><div class="stat"><strong>06/658</strong><span>LYKN CTF 2026</span></div><div class="stat"><strong>15/951</strong><span>V1T CTF 2026</span></div><div class="stat"><strong>17</strong><span>Writeup kỹ thuật</span></div></div></section><section class="section-shell section-block" id="profile"><div class="section-heading split-heading"><div><p class="section-index">01 / Profile</p><h2>Security mindset, có bằng chứng.</h2></div><p>Mình ưu tiên cách trình bày mà một pentester và một người tuyển dụng đều có thể đánh giá: giả thuyết ban đầu, bằng chứng, exploit chain, tác động và khuyến nghị phòng thủ.</p></div><div class="capability-grid"><article><span>01</span><h3>Web &amp; API Security</h3><p>OWASP Top 10, API Security Top 10, authentication, authorization, business logic và HTTP analysis.</p></article><article><span>02</span><h3>Offensive Workflow</h3><p>Recon, attack-surface mapping, manual validation, exploit chaining, PoC scripting và technical reporting.</p></article><article><span>03</span><h3>Tools &amp; Systems</h3><p>Burp Suite, Nmap, ffuf, sqlmap, Nuclei, Docker, Linux, Git, Python, JavaScript và SQL.</p></article></div></section><section class="featured-section"><div class="section-shell section-block"><div class="section-heading"><p class="section-index">02 / Selected cases</p><h2>Case study nổi bật.</h2></div><div class="featured-grid"><a class="featured-card" href="writeups/ine/nexacorp-zero-credentials/"><div class="feature-number">0<!-- -->1<span>↗</span></div><p>INE Capture The Flag</p><h3>NexaCorp Zero Credentials</h3><span class="feature-summary">Chuỗi khai thác API hiện đại từ GraphQL introspection, OAuth redirect bypass và mass assignment đến SSRF và JWT algorithm confusion.</span><div class="feature-tags"><span>GraphQL</span><span>OAuth</span><span>BOPLA</span></div></a><a class="featured-card" href="writeups/ine/nimbusstack-poisoned-pipeline/"><div class="feature-number">0<!-- -->2<span>↗</span></div><p>INE Capture The Flag</p><h3>NimbusStack: The Poisoned Pipeline</h3><span class="feature-summary">Điều tra một chuỗi tấn công cloud-native: SSRF, lộ cấu hình, đầu độc CI/CD, registry, Kubernetes và evidence vault.</span><div class="feature-tags"><span>SSRF</span><span>CI/CD</span><span>Registry</span></div></a><a class="featured-card" href="writeups/ine/vulncorp-ai-security/"><div class="feature-number">0<!-- -->3<span>↗</span></div><p>INE Capture The Flag</p><h3>VulnCorp AI Security</h3><span class="feature-summary">Attack chain nối Git leak, SQL injection, fail-open authentication và SSRF với prompt injection cùng supply-chain compromise.</span><div class="feature-tags"><span>Git leak</span><span>SQLi</span><span>SSRF</span></div></a><a class="featured-card" href="writeups/lyknctf/thinkmore/"><div class="feature-number">0<!-- -->4<span>↗</span></div><p>LYKN CTF 2026</p><h3>ThinkMore</h3><span class="feature-summary">Nối SSRF bypass, source-map disclosure và forged invite token thành quyền admin, sau đó khai thác Jinja2 SSTI đọc flag.</span><div class="feature-tags"><span>SSRF</span><span>Source map</span><span>Token forgery</span></div></a></div></div></section><section class="section-shell section-block" id="writeups"><div class="section-heading split-heading writeup-heading"><div><p class="section-index">03 / Knowledge base</p><h2>Tất cả writeup.</h2></div><p>Nội dung được phân theo giải, mỗi bài có ảnh/evidence và đường dẫn riêng. Kho V1T giữ nguyên ghi nhận tác giả gốc của tài liệu nhóm.</p></div><div class="writeup-toolbar"><div class="filters" role="group" aria-label="Lọc theo giải"><button class="active" type="button">Tất cả</button><button class="" type="button">INE CTF</button><button class="" type="button">LYKN CTF</button><button class="" type="button">V1T CTF</button></div><label class="search-box"><span class="sr-only">Tìm writeup</span><span aria-hidden="true">⌕</span><input placeholder="Tìm kỹ thuật, challenge..." type="search" value=""/></label></div><p class="result-count">Hiển thị <!-- -->17<!-- --> / <!-- -->17<!-- --> bài</p><div class="writeup-grid"><article class="writeup-card"><div class="card-topline"><span>01</span><span>INE Capture The Flag</span></div><div class="card-body"><div class="card-meta"><span>Web / API</span><span>Hard</span></div><h3>NexaCorp Zero Credentials</h3><p>Chuỗi khai thác API hiện đại từ GraphQL introspection, OAuth redirect bypass và mass assignment đến SSRF và JWT algorithm confusion.</p><div class="card-skills"><span>GraphQL</span><span>OAuth</span><span>BOPLA</span><span>SSRF</span></div></div><div class="card-footer"><span>16 phút<!-- --> · <!-- -->Hoang Ngoc Lam</span><a href="writeups/ine/nexacorp-zero-credentials/">Đọc phân tích <span aria-hidden="true">↗</span></a></div></article><article class="writeup-card"><div class="card-topline"><span>02</span><span>INE Capture The Flag</span></div><div class="card-body"><div class="card-meta"><span>Cloud / DevSecOps</span><span>Hard</span></div><h3>NimbusStack: The Poisoned Pipeline</h3><p>Điều tra một chuỗi tấn công cloud-native: SSRF, lộ cấu hình, đầu độc CI/CD, registry, Kubernetes và evidence vault.</p><div class="card-skills"><span>SSRF</span><span>CI/CD</span><span>Registry</span><span>Kubernetes</span></div></div><div class="card-footer"><span>18 phút<!-- --> · <!-- -->Hoang Ngoc Lam</span><a href="writeups/ine/nimbusstack-poisoned-pipeline/">Đọc phân tích <span aria-hidden="true">↗</span></a></div></article><article class="writeup-card"><div class="card-topline"><span>03</span><span>INE Capture The Flag</span></div><div class="card-body"><div class="card-meta"><span>Web / AI Security</span><span>Hard</span></div><h3>VulnCorp AI Security</h3><p>Attack chain nối Git leak, SQL injection, fail-open authentication và SSRF với prompt injection cùng supply-chain compromise.</p><div class="card-skills"><span>Git leak</span><span>SQLi</span><span>SSRF</span><span>Prompt injection</span></div></div><div class="card-footer"><span>17 phút<!-- --> · <!-- -->Hoang Ngoc Lam</span><a href="writeups/ine/vulncorp-ai-security/">Đọc phân tích <span aria-hidden="true">↗</span></a></div></article><article class="writeup-card"><div class="card-topline"><span>04</span><span>LYKN CTF 2026</span></div><div class="card-body"><div class="card-meta"><span>Web</span><span>484 điểm</span></div><h3>ThinkMore</h3><p>Nối SSRF bypass, source-map disclosure và forged invite token thành quyền admin, sau đó khai thác Jinja2 SSTI đọc flag.</p><div class="card-skills"><span>SSRF</span><span>Source map</span><span>Token forgery</span><span>Jinja2 SSTI</span></div></div><div class="card-footer"><span>20 phút<!-- --> · <!-- -->Hoang Ngoc Lam</span><a href="writeups/lyknctf/thinkmore/">Đọc phân tích <span aria-hidden="true">↗</span></a></div></article><article class="writeup-card"><div class="card-topline"><span>05</span><span>LYKN CTF 2026</span></div><div class="card-body"><div class="card-meta"><span>Web</span><span>Hard</span></div><h3>FU Career</h3><p>Từ username enumeration và OTP yếu đến SQL injection trong chức năng preview, RCE và local privilege escalation.</p><div class="card-skills"><span>OTP brute force</span><span>SQLi</span><span>RCE</span><span>Privilege escalation</span></div></div><div class="card-footer"><span>19 phút<!-- --> · <!-- -->Hoang Ngoc Lam</span><a href="writeups/lyknctf/fu-career/">Đọc phân tích <span aria-hidden="true">↗</span></a></div></article><article class="writeup-card"><div class="card-topline"><span>06</span><span>LYKN CTF 2026</span></div><div class="card-body"><div class="card-meta"><span>Web</span><span>425 điểm</span></div><h3>OCR Note Saver</h3><p>Phân tích luồng OCR, fuzz extension cũ, bypass bộ lọc nội dung và biến tính năng lưu note thành ghi file thực thi phía server.</p><div class="card-skills"><span>File write</span><span>Extension bypass</span><span>OCR</span><span>PHP</span></div></div><div class="card-footer"><span>15 phút<!-- --> · <!-- -->Hoang Ngoc Lam</span><a href="writeups/lyknctf/ocr/">Đọc phân tích <span aria-hidden="true">↗</span></a></div></article><article class="writeup-card"><div class="card-topline"><span>07</span><span>LYKN CTF 2026</span></div><div class="card-body"><div class="card-meta"><span>Web / Crypto</span><span>Hard</span></div><h3>Migrant 223</h3><p>Phân tích token migrate dạng AES-CBC, kiểm chứng bit-flipping và khai thác padding oracle để forge profile admin.</p><div class="card-skills"><span>AES-CBC</span><span>Padding oracle</span><span>Bit flipping</span><span>Token forgery</span></div></div><div class="card-footer"><span>17 phút<!-- --> · <!-- -->Hoang Ngoc Lam</span><a href="writeups/lyknctf/migrant-223/">Đọc phân tích <span aria-hidden="true">↗</span></a></div></article><article class="writeup-card"><div class="card-topline"><span>08</span><span>LYKN CTF 2026</span></div><div class="card-body"><div class="card-meta"><span>Web</span><span>Medium</span></div><h3>LYKN Corp</h3><p>Information disclosure qua đường dẫn phân biệt hoa thường, password reuse và credential exposure trong hệ thống mail nội bộ.</p><div class="card-skills"><span>Information disclosure</span><span>Password reuse</span><span>Credential exposure</span></div></div><div class="card-footer"><span>13 phút<!-- --> · <!-- -->Hoang Ngoc Lam</span><a href="writeups/lyknctf/lykn-corp/">Đọc phân tích <span aria-hidden="true">↗</span></a></div></article><article class="writeup-card"><div class="card-topline"><span>09</span><span>LYKN CTF 2026</span></div><div class="card-body"><div class="card-meta"><span>Web / API</span><span>304 điểm</span></div><h3>Gold Hunters</h3><p>API key bị nhúng phía client kết hợp tài liệu Swagger/OpenAPI công khai làm lộ endpoint lấy flag.</p><div class="card-skills"><span>Client-side secret</span><span>OpenAPI</span><span>API discovery</span></div></div><div class="card-footer"><span>10 phút<!-- --> · <!-- -->Hoang Ngoc Lam</span><a href="writeups/lyknctf/gold-hunters/">Đọc phân tích <span aria-hidden="true">↗</span></a></div></article><article class="writeup-card"><div class="card-topline"><span>10</span><span>LYKN CTF 2026</span></div><div class="card-body"><div class="card-meta"><span>Web</span><span>Easy / Medium</span></div><h3>Freebie</h3><p>Từ lỗi lộ source đến khôi phục Flask secret key, giả mạo session admin và vượt qua broken access control.</p><div class="card-skills"><span>Information disclosure</span><span>Flask session</span><span>Access control</span></div></div><div class="card-footer"><span>11 phút<!-- --> · <!-- -->Hoang Ngoc Lam</span><a href="writeups/lyknctf/freebie/">Đọc phân tích <span aria-hidden="true">↗</span></a></div></article><article class="writeup-card"><div class="card-topline"><span>11</span><span>LYKN CTF 2026</span></div><div class="card-body"><div class="card-meta"><span>Web / Cloud</span><span>Research</span></div><h3>Let This Come To All Of You</h3><p>Nhật ký điều tra nhiều stage: bypass 403, forge session, plugin RCE, nhận diện decoy và pivot vào metadata/internal network.</p><div class="card-skills"><span>Session forgery</span><span>RCE</span><span>Metadata</span><span>Pivoting</span></div></div><div class="card-footer"><span>22 phút<!-- --> · <!-- -->Hoang Ngoc Lam</span><a href="writeups/lyknctf/let-this-come-to-all-of-you/">Đọc phân tích <span aria-hidden="true">↗</span></a></div></article><article class="writeup-card"><div class="card-topline"><span>12</span><span>V1T CTF 2026</span></div><div class="card-body"><div class="card-meta"><span>Web</span><span>Hard</span></div><h3>Duck Smuzzle</h3><p>X-Forwarded-For bypass, OpenAPI leak, X-Accel-Redirect file read, JWT forgery và h2c smuggling trong một chuỗi khai thác.</p><div class="card-skills"><span>XFF bypass</span><span>OpenAPI</span><span>LFI</span><span>JWT</span></div></div><div class="card-footer"><span>8 phút<!-- --> · <!-- -->Tác giả gốc: tungdlm99</span><a href="writeups/v1t/duck-smuzzle/">Đọc phân tích <span aria-hidden="true">↗</span></a></div></article><article class="writeup-card"><div class="card-topline"><span>13</span><span>V1T CTF 2026</span></div><div class="card-body"><div class="card-meta"><span>Web</span><span>Hard</span></div><h3>Duck Wiki</h3><p>Stored XSS trong Wiki.js qua Vue scoped-slot SSTI, kết hợp ModSecurity CRS bypass để lấy dữ liệu localStorage của bot.</p><div class="card-skills"><span>Stored XSS</span><span>Vue SSTI</span><span>CSP/WAF bypass</span><span>Bot</span></div></div><div class="card-footer"><span>7 phút<!-- --> · <!-- -->Tác giả gốc: tungdlm99</span><a href="writeups/v1t/duck-wiki/">Đọc phân tích <span aria-hidden="true">↗</span></a></div></article><article class="writeup-card"><div class="card-topline"><span>14</span><span>V1T CTF 2026</span></div><div class="card-body"><div class="card-meta"><span>Web</span><span>Hard</span></div><h3>Anime Shop</h3><p>PrestaShop dev mode làm lộ Symfony profiler, APP_SECRET và mở đường cho signed fragment SSRF vào dịch vụ nội bộ.</p><div class="card-skills"><span>Symfony profiler</span><span>File read</span><span>APP_SECRET</span><span>SSRF</span></div></div><div class="card-footer"><span>8 phút<!-- --> · <!-- -->Tác giả gốc: tungdlm99</span><a href="writeups/v1t/anime-shop/">Đọc phân tích <span aria-hidden="true">↗</span></a></div></article><article class="writeup-card"><div class="card-topline"><span>15</span><span>V1T CTF 2026</span></div><div class="card-body"><div class="card-meta"><span>Web</span><span>Hard</span></div><h3>Duck Nettool Revenge</h3><p>Command injection qua bộ lọc ký tự nghiêm ngặt, tận dụng wildcard để gọi binary và stderr làm kênh exfiltration.</p><div class="card-skills"><span>Command injection</span><span>Wildcard</span><span>Shell</span><span>Error exfiltration</span></div></div><div class="card-footer"><span>7 phút<!-- --> · <!-- -->Tác giả gốc: tungdlm99</span><a href="writeups/v1t/duck-nettool-revenge/">Đọc phân tích <span aria-hidden="true">↗</span></a></div></article><article class="writeup-card"><div class="card-topline"><span>16</span><span>V1T CTF 2026</span></div><div class="card-body"><div class="card-meta"><span>Web / Reverse</span><span>Hard</span></div><h3>B1tsy Ducky</h3><p>Reverse contract giữa game Bitsy và Go-WASM, khôi phục chính xác ba đầu vào để sinh khóa AES-GCM và giải mã flag.</p><div class="card-skills"><span>WASM</span><span>Reverse engineering</span><span>AES-GCM</span><span>Bitsy</span></div></div><div class="card-footer"><span>8 phút<!-- --> · <!-- -->Tác giả gốc: tungdlm99</span><a href="writeups/v1t/b1tsy-ducky/">Đọc phân tích <span aria-hidden="true">↗</span></a></div></article><article class="writeup-card"><div class="card-topline"><span>17</span><span>V1T CTF 2026</span></div><div class="card-body"><div class="card-meta"><span>Web / Misc</span><span>Medium</span></div><h3>HVL</h3><p>Tách lớp decoy variation selector khỏi lớp thật: một cipher font ánh xạ codepoint emoji thành ký tự flag.</p><div class="card-skills"><span>Unicode</span><span>Font analysis</span><span>Cipher</span><span>DOM</span></div></div><div class="card-footer"><span>6 phút<!-- --> · <!-- -->Tác giả gốc: tungdlm99</span><a href="writeups/v1t/hvl/">Đọc phân tích <span aria-hidden="true">↗</span></a></div></article></div></section><section class="section-shell section-block achievements" id="achievements"><div class="section-heading split-heading"><div><p class="section-index">04 / Proof of work</p><h2>Thành tích thi đấu.</h2></div><p>Kết quả đi cùng hồ sơ kỹ thuật: ưu tiên Web, API, cloud-native và exploit chaining trong môi trường được cấp quyền.</p></div><div class="achievement-grid"><article class="achievement-card achievement-wide"><img alt="Hồ sơ INE Capture The Flag với hạng 8 và 7200 điểm" loading="lazy" src="static/img/achievements/ine-rank-8.jpg"/><div><span>Worldwide ranking</span><strong>#08</strong><p>INE Capture The Flag · 3 enterprise labs · 7,200 points</p></div></article><article class="achievement-card"><img alt="Chứng nhận LYKN CTF 2026 hạng 6 trên 658" loading="lazy" src="static/img/achievements/lykn-rank-6.png"/><div><span>Team N0Lov3C4nW1n</span><strong>06/658</strong><p>LYKN CTF 2026 · hoàn thành 100% Web challenges</p></div></article><article class="achievement-card"><img alt="Chứng nhận V1T CTF 2026 hạng 15 trên 951" loading="lazy" src="static/img/achievements/v1t-rank-15.png"/><div><span>Team N0Lov3C4nW1n-HUIT</span><strong>15/951</strong><p>V1T CTF 2026 · hoàn thành 100% Web challenges</p></div></article></div></section><section class="contact-section" id="contact"><div class="section-shell contact-grid"><div><p class="section-index">05 / Contact</p><h2>Let&#x27;s test<br/>what matters.</h2></div><div class="contact-copy"><p>Đang tìm cơ hội <strong>Pentester Intern</strong> hoặc<!-- --> <strong>Web Application Security Intern</strong>, nơi mình có thể biến kỹ năng offensive thành giá trị kiểm thử thực tế.</p><a class="primary-button" href="mailto:lamnhoang7805@gmail.com">lamnhoang7805@gmail.com ↗</a><a class="text-link" href="https://github.com/HoangLam1337" target="_blank" rel="noreferrer">GitHub / HoangLam1337</a></div></div></section></main><footer class="site-footer"><div class="section-shell"><p>© 2026 Hoang Ngoc Lam</p><p>Built for clear evidence, not empty claims.</p><a href="#top">Back to top ↑</a></div></footer><script src="static/js/home.js"></script></body></html>
+<!DOCTYPE html>
+<html lang="vi">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width,initial-scale=1" name="viewport"/>
+  <meta content="#090b0b" name="theme-color"/>
+  <title>
+   Hoang Ngoc Lam — CTF Writeups
+  </title>
+  <meta content="Blog CTF bằng tiếng Việt: Web, API, Cloud và Reverse Security." name="description"/>
+  <link href="static/css/home.css" rel="stylesheet"/>
+ </head>
+ <body>
+  <header class="site-header">
+   <div class="site-header-inner">
+    <a class="brand" href="">
+     HoangLam1337 
+    </a>
+    <nav aria-label="Điều hướng">
+     <a class="active" href="">
+      Trang chủ
+     </a>
+     <a class="" href="events/">
+      Cuộc thi
+     </a>
+     <a href="https://github.com/HoangLam1337" rel="noreferrer" target="_blank">
+      GitHub ↗
+     </a>
+    </nav>
+   </div>
+  </header>
+  <main class="blog-layout" id="top">
+   <aside class="blog-sidebar">
+    <section class="identity">
+     <a class="identity-name" href="">
+      Hoang Ngoc Lam
+     </a>
+     <p>
+      CTF writeups · Web, API và Cloud Security
+     </p>
+     <div class="identity-links">
+      <a href="https://github.com/HoangLam1337" rel="noreferrer" target="_blank">
+       GitHub
+      </a>
+      <a href="mailto:lamnhoang7805@gmail.com">
+       Email
+      </a>
+     </div>
+    </section>
+    <section class="sidebar-section">
+     <h2>
+      Cuộc thi
+     </h2>
+     <ul>
+      <li>
+       <a href="events/">
+        <span>
+         INE Capture The Flag
+        </span>
+        <b>
+         3
+        </b>
+       </a>
+      </li>
+      <li>
+       <a href="events/">
+        <span>
+         LYKN CTF 2026
+        </span>
+        <b>
+         8
+        </b>
+       </a>
+      </li>
+      <li>
+       <a href="events/">
+        <span>
+         V1T CTF 2026
+        </span>
+        <b>
+         6
+        </b>
+       </a>
+      </li>
+     </ul>
+    </section>
+    <section class="sidebar-section">
+     <h2>
+      Chủ đề
+     </h2>
+     <div class="sidebar-tags">
+      <h5>
+       Web Security
+      </h5>
+      <h5>
+       API Security
+      </h5>
+      <h5>
+       Cloud Security
+      </h5>
+     </div>
+    </section>
+   </aside>
+   <section aria-labelledby="page-title" class="post-feed">
+    <header class="feed-header">
+     <p class="feed-eyebrow">
+      CTF Writeups
+     </p>
+    </header>
+    <div class="collection-grid">
+     <article class="collection-card">
+      <p class="collection-type">
+       Cuộc thi CTF
+      </p>
+      <h2>
+       <a href="events/ine-capture-the-flag-2026/">
+        INE Capture The Flag 2026
+       </a>
+      </h2>
+      <p class="collection-description">
+       Ba lab theo mô hình doanh nghiệp: Web/API, cloud-native và AI security. Mỗi bài đi từ mapping bề mặt tấn công đến chuỗi khai thác có bằng chứng.
+      </p>
+      <div class="tag-list">
+       <span>
+        Web
+       </span>
+       <span>
+        API
+       </span>
+       <span>
+        Cloud
+       </span>
+       <span>
+        AI Security
+       </span>
+      </div>
+      <div class="collection-footer">
+       <span>
+        27.07.2026
+       </span>
+       <span>
+        #08 Worldwide
+       </span>
+       <a href="events/ine-capture-the-flag-2026/">
+        Xem tất cả 3 writeup
+        <span aria-hidden="true">
+         →
+        </span>
+       </a>
+      </div>
+     </article>
+     <article class="collection-card">
+      <p class="collection-type">
+       Cuộc thi CTF
+      </p>
+      <h2>
+       <a href="events/lykn-ctf-2026/">
+        LYKN CTF 2026
+       </a>
+      </h2>
+      <p class="collection-description">
+       Tám bài Web, Crypto và Cloud: session forgery, SQL injection, file write, SSRF, SSTI và các luồng pivot trong môi trường CTF.
+      </p>
+      <div class="tag-list">
+       <span>
+        Web
+       </span>
+       <span>
+        Crypto
+       </span>
+       <span>
+        SSRF
+       </span>
+       <span>
+        RCE
+       </span>
+      </div>
+      <div class="collection-footer">
+       <span>
+        19.07.2026
+       </span>
+       <span>
+        06 / 658
+       </span>
+       <a href="events/lykn-ctf-2026/">
+        Xem tất cả 8 writeup
+        <span aria-hidden="true">
+         →
+        </span>
+       </a>
+      </div>
+     </article>
+     <article class="collection-card">
+      <p class="collection-type">
+       Cuộc thi CTF
+      </p>
+      <h2>
+       <a href="events/v1t-ctf-2026/">
+        V1T CTF 2026
+       </a>
+      </h2>
+      <p class="collection-description">
+       Sáu bài Web, Reverse và Misc có PoC, output xác thực và flag: multi-proxy, Vue injection, Symfony fragment, WASM và font cipher.
+      </p>
+      <div class="tag-list">
+       <span>
+        Web
+       </span>
+       <span>
+        Reverse
+       </span>
+       <span>
+        WASM
+       </span>
+       <span>
+        HTTP/2
+       </span>
+      </div>
+      <div class="collection-footer">
+       <span>
+        28.06.2026
+       </span>
+       <span>
+        15 / 951
+       </span>
+       <a href="events/v1t-ctf-2026/">
+        Xem tất cả 6 writeup
+        <span aria-hidden="true">
+         →
+        </span>
+       </a>
+      </div>
+     </article>
+     <article class="collection-card">
+      <p class="collection-type">
+       Tuyển tập kỹ thuật
+      </p>
+      <h2>
+       <a href="events/web-exploitation/">
+        Web Exploitation
+       </a>
+      </h2>
+      <p class="collection-description">
+       Các exploit chain tập trung vào HTTP, authentication, authorization, template injection, command injection và server-side request handling.
+      </p>
+      <div class="tag-list">
+       <span>
+        SSRF
+       </span>
+       <span>
+        JWT
+       </span>
+       <span>
+        SSTI
+       </span>
+       <span>
+        RCE
+       </span>
+      </div>
+      <div class="collection-footer">
+       <span>
+        2026
+       </span>
+       <span>
+        10 writeup
+       </span>
+       <a href="events/web-exploitation/">
+        Xem tất cả 10 writeup
+        <span aria-hidden="true">
+         →
+        </span>
+       </a>
+      </div>
+     </article>
+     <article class="collection-card">
+      <p class="collection-type">
+       Tuyển tập kỹ thuật
+      </p>
+      <h2>
+       <a href="events/api-cloud-ai-security/">
+        API, Cloud &amp; AI Security
+       </a>
+      </h2>
+      <p class="collection-description">
+       Những bài có API trust boundary, cloud metadata, CI/CD, registry, prompt injection và chuỗi token/secret làm primitive cho stage kế tiếp.
+      </p>
+      <div class="tag-list">
+       <span>
+        API
+       </span>
+       <span>
+        Cloud
+       </span>
+       <span>
+        CI/CD
+       </span>
+       <span>
+        AI Security
+       </span>
+      </div>
+      <div class="collection-footer">
+       <span>
+        2026
+       </span>
+       <span>
+        6 writeup
+       </span>
+       <a href="events/api-cloud-ai-security/">
+        Xem tất cả 6 writeup
+        <span aria-hidden="true">
+         →
+        </span>
+       </a>
+      </div>
+     </article>
+    </div>
+   </section>
+  </main>
+  <footer class="site-footer">
+   <div>
+    <span>
+     © 2026 Hoang Ngoc Lam
+    </span>
+    <a href="">
+     Về đầu trang ↑
+    </a>
+   </div>
+  </footer>
+ </body>
+</html>

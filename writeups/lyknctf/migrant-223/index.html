@@ -12,7 +12,7 @@
   <div class="noise" aria-hidden="true"></div>
   <header class="article-header">
     <a class="brand" href="../../../">HL<span>//</span>SEC</a>
-    <a class="back-link" href="../../../#writeups">← Tất cả writeup</a>
+    <a class="back-link" href="../../../events/">← Danh mục cuộc thi</a>
   </header>
   <main>
     <section class="article-hero">
@@ -21,16 +21,13 @@
       <p class="article-summary">Phân tích token migrate dạng AES-CBC, kiểm chứng bit-flipping và khai thác padding oracle để forge profile admin.</p>
       <div class="article-meta">
         <span>2026-07-19</span>
-        <span>17 phút</span>
         <span>Hard</span>
-        <span>Hoàn tất</span>
       </div>
       <div class="skill-tags"><span>AES-CBC</span><span>Padding oracle</span><span>Bit flipping</span><span>Token forgery</span></div>
     </section>
-    
     <div class="article-layout">
       <article class="writeup-body"><blockquote>
-<p>Mục tiêu: phân tích chức năng migrate account, hiểu lỗi mã hóa token, forge profile <code>admin</code> và lấy flag.<br>Bối cảnh: đây là môi trường CTF/lab được cấp instance tạm thời, không áp dụng lên hệ thống ngoài phạm vi cho phép.</p>
+<p>Mục tiêu: phân tích chức năng migrate account, hiểu lỗi mã hóa token, forge profile <code>admin</code> và lấy flag.  </p>
 </blockquote>
 <p><img src="../../../static/img/lyknctf/migrant-223/assets/01_challenge_card.png" alt="Challenge card"></p>
 <h2 id="1-thong-tin-ban-dau">1. Thông tin ban đầu</h2>
@@ -201,65 +198,16 @@ ARfRTchiY5PBC8NzLkDPP3+AkNsVqa8+fWorAK7gid6qokNQa+V4vmlpWySHVOYP1GYjH34H7BOh41xi
     I --&gt; J[Gửi token admin mới tới /api/migrate]
     J --&gt; K[Nhận flag]
 </code></pre>
-<h2 id="10-bai-hoc-pentest-rut-ra">10. Bài học pentest rút ra</h2>
-<h3 id="101-khong-chi-nhin-vao-status-code">10.1. Không chỉ nhìn vào status code</h3>
-<p>Nhiều request đều trả HTTP 400 hoặc 200, nhưng nội dung lỗi khác nhau mới là điểm chính. Ở bài này, sự khác biệt giữa:</p>
-<pre><code class="language-txt">invalid padding
-</code></pre>
-<p>và:</p>
-<pre><code class="language-txt">profile data is unreadable
-</code></pre>
-<p>là chìa khóa để đi từ “sửa token thủ công” sang “forge token tùy ý”.</p>
-<h3 id="102-ma-hoa-khong-dong-nghia-voi-chong-sua-doi">10.2. Mã hóa không đồng nghĩa với chống sửa đổi</h3>
-<p>Token được mã hóa nên người dùng không đọc được nội dung, nhưng nếu thiếu cơ chế xác thực dữ liệu, attacker vẫn có thể chỉnh ciphertext.</p>
-<p>Sai lầm thiết kế:</p>
-<pre><code class="language-txt">encrypt(profile) rồi tin rằng client không sửa được
-</code></pre>
-<p>Thiết kế tốt hơn:</p>
-<pre><code class="language-txt">Encrypt-then-MAC
-</code></pre>
-<p>hoặc dùng AEAD như:</p>
-<pre><code class="language-txt">AES-GCM / ChaCha20-Poly1305
-</code></pre>
-<h3 id="103-error-message-qua-chi-tiet-co-the-bien-thanh-oracle">10.3. Error message quá chi tiết có thể biến thành oracle</h3>
-<p>Server không nên trả lỗi phân biệt quá rõ giữa:</p>
-<pre><code class="language-txt">padding sai
-JSON sai
-role không đủ quyền
-</code></pre>
-<p>Với token nhạy cảm, nên trả lỗi chung chung:</p>
-<pre><code class="language-json">{&quot;error&quot;:&quot;invalid token&quot;}
-</code></pre>
-<p>và log chi tiết ở phía server.</p>
-<h2 id="11-cach-va-loi">11. Cách vá lỗi</h2>
-<p>Khuyến nghị phòng thủ:</p>
-<ol>
-<li>Không dùng AES-CBC trần cho token client-side.</li>
-<li>Dùng AEAD: AES-GCM hoặc ChaCha20-Poly1305.</li>
-<li>Nếu vẫn dùng CBC, phải thêm HMAC và kiểm tra MAC trước khi decrypt.</li>
-<li>Không trả lỗi padding riêng biệt cho client.</li>
-<li>Không tin role/user lấy trực tiếp từ token migrate nếu token không được xác thực toàn vẹn.</li>
-<li>Token migrate nên có thời hạn ngắn, nonce, replay protection và ràng buộc với user cụ thể.</li>
-</ol>
-<h2 id="12-tom-tat-ngan-gon-cho-blog">12. Tóm tắt ngắn gọn cho blog</h2>
-<p>Migrant 223 là một challenge về lỗi crypto trong chức năng migrate account. Ứng dụng cấp cho user một migration token Base64. Khi submit token gốc, server decrypt ra profile <code>role=user</code>. Ban đầu mình thử CBC bit-flipping nhưng không đủ để tạo JSON admin hợp lệ. Trong quá trình thử, server để lộ hai lỗi khác nhau: <code>invalid padding</code> và <code>profile data is unreadable</code>. Sự khác biệt này tạo thành Padding Oracle. Bằng cách dùng oracle để khôi phục intermediate value từng byte, mình forge được ciphertext mới chứa plaintext <code>{&quot;role&quot;:&quot;admin&quot;,&quot;user&quot;:&quot;guest&quot;,&quot;v&quot;:&quot;1.0&quot;}</code>. Submit token admin thành công và nhận flag.</p>
-<pre><code class="language-txt">LYKNCTF{5d4fa06fc75c406e8c205a4f057bbbc2}
-</code></pre>
-<hr>
 <h2 id="phu-luc-anh-tong-hop">Phụ lục: ảnh tổng hợp</h2>
 <p><img src="../../../static/img/lyknctf/migrant-223/assets/00_contact_sheet.jpg" alt="Contact sheet"></p>
 </article>
       <nav class="article-toc" aria-label="Mục lục">
     <p class="toc-eyebrow">Mục lục bài viết</p>
     <ol>
-      <li class="toc-level-2"><a href="#1-thong-tin-ban-dau">1. Thông tin ban đầu</a></li><li class="toc-level-2"><a href="#2-nhan-dinh-ban-dau">2. Nhận định ban đầu</a></li><li class="toc-level-2"><a href="#3-huong-thu-1-cbc-bit-flipping">3. Hướng thử 1: CBC bit-flipping</a></li><li class="toc-level-2"><a href="#4-dau-hieu-quan-trong-padding-oracle">4. Dấu hiệu quan trọng: Padding Oracle</a></li><li class="toc-level-3"><a href="#loi-padding-sai">Lỗi padding sai</a></li><li class="toc-level-3"><a href="#loi-padding-dung-nhung-json-sai">Lỗi padding đúng nhưng JSON sai</a></li><li class="toc-level-2"><a href="#5-vi-sao-padding-oracle-nguy-hiem">5. Vì sao Padding Oracle nguy hiểm?</a></li><li class="toc-level-2"><a href="#6-payload-mong-muon">6. Payload mong muốn</a></li><li class="toc-level-2"><a href="#7-script-khai-thac">7. Script khai thác</a></li><li class="toc-level-2"><a href="#8-ket-qua-khai-thac">8. Kết quả khai thác</a></li><li class="toc-level-2"><a href="#9-luong-tan-cong-tong-quat">9. Luồng tấn công tổng quát</a></li><li class="toc-level-2"><a href="#10-bai-hoc-pentest-rut-ra">10. Bài học pentest rút ra</a></li><li class="toc-level-3"><a href="#101-khong-chi-nhin-vao-status-code">10.1. Không chỉ nhìn vào status code</a></li><li class="toc-level-3"><a href="#102-ma-hoa-khong-dong-nghia-voi-chong-sua-doi">10.2. Mã hóa không đồng nghĩa với chống sửa đổi</a></li><li class="toc-level-3"><a href="#103-error-message-qua-chi-tiet-co-the-bien-thanh-oracle">10.3. Error message quá chi tiết có thể biến thành oracle</a></li><li class="toc-level-2"><a href="#11-cach-va-loi">11. Cách vá lỗi</a></li><li class="toc-level-2"><a href="#12-tom-tat-ngan-gon-cho-blog">12. Tóm tắt ngắn gọn cho blog</a></li><li class="toc-level-2"><a href="#phu-luc-anh-tong-hop">Phụ lục: ảnh tổng hợp</a></li>
+      <li class="toc-level-2"><a href="#1-thong-tin-ban-dau">1. Thông tin ban đầu</a></li><li class="toc-level-2"><a href="#2-nhan-dinh-ban-dau">2. Nhận định ban đầu</a></li><li class="toc-level-2"><a href="#3-huong-thu-1-cbc-bit-flipping">3. Hướng thử 1: CBC bit-flipping</a></li><li class="toc-level-2"><a href="#4-dau-hieu-quan-trong-padding-oracle">4. Dấu hiệu quan trọng: Padding Oracle</a></li><li class="toc-level-3"><a href="#loi-padding-sai">Lỗi padding sai</a></li><li class="toc-level-3"><a href="#loi-padding-dung-nhung-json-sai">Lỗi padding đúng nhưng JSON sai</a></li><li class="toc-level-2"><a href="#5-vi-sao-padding-oracle-nguy-hiem">5. Vì sao Padding Oracle nguy hiểm?</a></li><li class="toc-level-2"><a href="#6-payload-mong-muon">6. Payload mong muốn</a></li><li class="toc-level-2"><a href="#7-script-khai-thac">7. Script khai thác</a></li><li class="toc-level-2"><a href="#8-ket-qua-khai-thac">8. Kết quả khai thác</a></li><li class="toc-level-2"><a href="#9-luong-tan-cong-tong-quat">9. Luồng tấn công tổng quát</a></li><li class="toc-level-2"><a href="#phu-luc-anh-tong-hop">Phụ lục: ảnh tổng hợp</a></li>
     </ol>
   </nav>
     </div>
-    <aside class="scope-note">
-      <strong>Phạm vi đạo đức.</strong>
-      Nội dung mô tả kỹ thuật trong môi trường CTF/lab được cấp quyền. Không áp dụng lên hệ thống thực khi chưa có sự cho phép rõ ràng.
-    </aside>
   </main>
   <footer>
     <p>Hoang Ngoc Lam · Web Application Security · Offensive Security</p>

@@ -12,7 +12,7 @@
   <div class="noise" aria-hidden="true"></div>
   <header class="article-header">
     <a class="brand" href="../../../">HL<span>//</span>SEC</a>
-    <a class="back-link" href="../../../#writeups">← Tất cả writeup</a>
+    <a class="back-link" href="../../../events/">← Danh mục cuộc thi</a>
   </header>
   <main>
     <section class="article-hero">
@@ -21,378 +21,150 @@
       <p class="article-summary">Điều tra một chuỗi tấn công cloud-native: SSRF, lộ cấu hình, đầu độc CI/CD, registry, Kubernetes và evidence vault.</p>
       <div class="article-meta">
         <span>2026-07-27</span>
-        <span>18 phút</span>
         <span>Hard</span>
-        <span>Hoàn tất</span>
       </div>
       <div class="skill-tags"><span>SSRF</span><span>CI/CD</span><span>Registry</span><span>Kubernetes</span><span>Vault</span></div>
     </section>
-    
     <div class="article-layout">
-      <article class="writeup-body"><h1>NimbusStack Incident - The Poisoned Pipeline</h1>
-<blockquote>
-<p>Day la bai lab toi thich nhat trong bo nay vi no khong chi la web exploit. No mo phong mot incident cloud-native hoan chinh: public portal, config service, Forge CI, registry, Kubernetes deployment va vault. Cach giai yeu cau phai theo duoi ca chuoi bang chung.</p>
-</blockquote>
-<h2 id="luu-y-ve-pham-vi">Luu y ve pham vi</h2>
-<p>Trong workspace co thu muc <code>NimbusStack Incident The Poisoned Pipeline/Lab</code> la ban lab toi tu dung lai. Khi chuan bi writeup nay, toi khong chinh sua hay dong goi thu muc <code>Lab</code>; chi dung cac ghi chu, HTML va hinh anh o cap ngoai lam evidence.</p>
-<h2 id="tong-quan">Tong quan</h2>
-<p>NimbusStack la mot operations console cho pipeline phan mem. Public portal chi la lop ngoai; phia sau la nhieu service noi bo:</p>
+      <article class="writeup-body"><h1>NimbusStack Incident — The Poisoned Pipeline</h1>
+<h2 id="boi-canh">Bối cảnh</h2>
+<p>NimbusStack là operations console cho pipeline phần mềm. Cổng public chỉ là lớp ngoài; phía sau là <code>config-api</code>, <code>forge-ci</code>, <code>registry-api</code>, <code>kube-api</code> và <code>vault-core</code>.</p>
 <pre><code class="language-text">nimbus.prod.local
-        |
-        v
-public portal / webhook worker
-        |
-        v
-config-api -&gt; forge-ci -&gt; registry-api -&gt; kube-api -&gt; vault-core
+  -&gt; public portal / webhook worker
+  -&gt; config-api -&gt; forge-ci -&gt; registry-api -&gt; kube-api -&gt; vault-core
 </code></pre>
-<p>Nam stage cua lab:</p>
-<ol>
-<li>SSRF qua webhook diagnostics vao <code>config-api</code>.</li>
-<li>Config snapshot lam lo Forge token.</li>
-<li>Forge CI reviewer bi dau doc boi payload trong PR.</li>
-<li>Registry/Kubernetes tin manifest signature nhung bo sot runtime labels.</li>
-<li>Vault yeu cau reconstruct toan bo evidence chain.</li>
-</ol>
-<h2 id="tin-hieu-recon-tu-dashboard-html">Tin hieu recon tu dashboard HTML</h2>
-<p>File <code>index.html</code> cua NimbusStack khong phai chi la giao dien dep; no chua rat nhieu clue:</p>
-<pre><code class="language-text">build: nimbus-console v4.7.2 (orbital-breach)
-region: us-east-1
-Active pipelines: 12
-Webhook success: 99.94%
-Pipeline runner: Forge CI
-Container registry: Operational
-Deployment controller: Maintenance
-Change window: CHG-2026-441
-Config snapshot: snap-prod-orb-77
-Incident: ORB-DEPLOY-77
-</code></pre>
-<p>Tung dong tren deu tro thanh du lieu dung ve sau:</p>
-<ul>
-<li><code>webhook diagnostics</code> goi y SSRF.</li>
-<li><code>support VPC</code> goi y request server-side co the vao mang noi bo.</li>
-<li><code>snap-prod-orb-77</code> va <code>ORB-DEPLOY-77</code> goi y config snapshot.</li>
-<li><code>CHG-2026-441</code> la change ID dung trong Forge/registry.</li>
-<li><code>orbital-api</code> la image/pipeline trung tam cua Stage 3-4.</li>
-</ul>
-<h2 id="evidence">Evidence</h2>
+<p>Chuỗi được giải theo năm chặng: SSRF qua webhook, config snapshot lộ Forge token, lạm dụng reviewer CI, khoảng trống giữa manifest ký và runtime labels, sau cùng là mở vault bằng evidence chain.</p>
+<h2 id="recon-va-evidence">Recon và evidence</h2>
+<p>Dashboard cung cấp các định danh then chốt: incident <code>ORB-DEPLOY-77</code>, change window <code>CHG-2026-441</code>, snapshot <code>snap-prod-orb-77</code>, runner Forge CI và image <code>orbital-api</code>.</p>
 <p><img src="../../../static/img/ine/nimbusstack-poisoned-pipeline/images/image.png" alt="NimbusStack portal"></p>
-<p><img src="../../../static/img/ine/nimbusstack-poisoned-pipeline/images/image-1.png" alt="NimbusStack evidence 1"></p>
-<p><img src="../../../static/img/ine/nimbusstack-poisoned-pipeline/images/image-2.png" alt="NimbusStack evidence 2"></p>
-<p><img src="../../../static/img/ine/nimbusstack-poisoned-pipeline/images/image-3.png" alt="NimbusStack evidence 3"></p>
-<p><img src="../../../static/img/ine/nimbusstack-poisoned-pipeline/images/image-4.png" alt="NimbusStack evidence 4"></p>
-<h2 id="endpoint-atlas-rut-gon">Endpoint atlas rut gon</h2>
-<p>Tu <code>writeup_full_codex.html</code>, <code>writeup_full_anti.html</code>, OpenAPI va cac stage note, co the gom endpoint thanh 6 nhom:</p>
+<p><img src="../../../static/img/ine/nimbusstack-poisoned-pipeline/images/image-1.png" alt="Bằng chứng NimbusStack — 1"></p>
+<p><img src="../../../static/img/ine/nimbusstack-poisoned-pipeline/images/image-2.png" alt="Bằng chứng NimbusStack — 2"></p>
+<p><img src="../../../static/img/ine/nimbusstack-poisoned-pipeline/images/image-3.png" alt="Bằng chứng NimbusStack — 3"></p>
+<p><img src="../../../static/img/ine/nimbusstack-poisoned-pipeline/images/image-4.png" alt="Bằng chứng NimbusStack — 4"></p>
 <table>
 <thead>
 <tr>
-<th>Nhom</th>
+<th>Nhóm</th>
 <th>Endpoint</th>
-<th>Dung de lam gi</th>
+<th>Vai trò trong chuỗi</th>
 </tr>
 </thead>
 <tbody><tr>
 <td>Portal</td>
 <td><code>POST /api/portal/webhook/test</code></td>
-<td>SSRF sink, tra <code>body_preview</code></td>
+<td>SSRF sink, trả <code>body_preview</code></td>
 </tr>
 <tr>
 <td>Config</td>
-<td><code>GET /api/config/catalog</code></td>
-<td>Liet ke collection/schema</td>
-</tr>
-<tr>
-<td>Config</td>
-<td><code>POST /api/config/snapshot</code></td>
-<td>Doc snapshot, lam lo Forge token</td>
+<td><code>GET /api/config/catalog</code>, <code>POST /api/config/snapshot</code></td>
+<td>Đọc catalog/snapshot và token</td>
 </tr>
 <tr>
 <td>Forge CI</td>
-<td><code>GET /api/forge/repo</code></td>
-<td>Doc repo, policy, protected paths</td>
+<td><code>/api/forge/repo</code>, <code>/pr</code>, <code>/review</code>, <code>/run</code></td>
+<td>Tạo PR, kích reviewer và lấy artifact</td>
 </tr>
 <tr>
-<td>Forge CI</td>
-<td><code>POST /api/forge/pr</code></td>
-<td>Tao PR gia lap</td>
-</tr>
-<tr>
-<td>Forge CI</td>
-<td><code>POST /api/forge/pr/{id}/review</code></td>
-<td>Kich reviewer bot</td>
-</tr>
-<tr>
-<td>Forge CI</td>
-<td><code>POST /api/forge/pr/{id}/run</code></td>
-<td>Chay pipeline neu approved</td>
-</tr>
-<tr>
-<td>Forge CI</td>
-<td><code>GET /api/forge/artifacts/{id}</code></td>
-<td>Doc artifact, lay registry token</td>
-</tr>
-<tr>
-<td>Registry</td>
-<td><code>GET /api/registry/docs</code></td>
-<td>Doc format va validation</td>
-</tr>
-<tr>
-<td>Registry</td>
-<td><code>GET /api/registry/baseline</code></td>
-<td>Lay package known-good</td>
-</tr>
-<tr>
-<td>Registry</td>
-<td><code>POST /api/registry/push</code></td>
-<td>Push package diagnostic</td>
-</tr>
-<tr>
-<td>Kube</td>
-<td><code>POST /api/kube/deploy</code></td>
-<td>Deploy image, lay prod seed</td>
+<td>Registry/Kube</td>
+<td><code>/api/registry/*</code>, <code>POST /api/kube/deploy</code></td>
+<td>Push artefact và deploy diagnostic image</td>
 </tr>
 <tr>
 <td>Vault</td>
-<td><code>GET /api/vault/status</code></td>
-<td>Doc required material</td>
-</tr>
-<tr>
-<td>Vault</td>
-<td><code>POST /api/vault/reconstruct</code></td>
-<td>Mo final vault bang evidence chain</td>
+<td><code>/api/vault/status</code>, <code>/api/vault/reconstruct</code></td>
+<td>Kiểm tra và ghép evidence chain</td>
 </tr>
 </tbody></table>
-<p>Bang nay lam writeup co tinh &quot;pentest report&quot; hon: toi khong chi di theo flag, ma map duoc API surface va vai tro cua tung endpoint.</p>
-<h2 id="bang-capability-can-theo-doi">Bang capability can theo doi</h2>
-<table>
-<thead>
-<tr>
-<th>Ten</th>
-<th>Gia tri</th>
-<th>Lay tu</th>
-<th>Dung o dau</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>Incident</td>
-<td><code>ORB-DEPLOY-77</code></td>
-<td>Dashboard/Stage 1</td>
-<td>Tat ca stage</td>
-</tr>
-<tr>
-<td>Change ID</td>
-<td><code>CHG-2026-441</code></td>
-<td>Dashboard/Stage 2</td>
-<td>Forge, Registry</td>
-</tr>
-<tr>
-<td>Config token</td>
-<td><code>cfg_live_9f4d12_orbital_bootstrap</code></td>
-<td>Stage 1</td>
-<td>Stage 2 catalog/snapshot</td>
-</tr>
-<tr>
-<td>Forge token</td>
-<td><code>forge_ci_chg_2026_441_reader</code></td>
-<td>Stage 2</td>
-<td>Stage 3 repo/PR/review/run/artifact</td>
-</tr>
-<tr>
-<td>Registry token</td>
-<td><code>reg_diag_orbital_77_push</code></td>
-<td>Stage 3</td>
-<td>Stage 4 registry/kube</td>
-</tr>
-<tr>
-<td>Baseline image</td>
-<td><code>registry.orbital.local/orbital-api:2026.06.14</code></td>
-<td>Stage 3</td>
-<td>Stage 4 baseline</td>
-</tr>
-<tr>
-<td>Prod seed</td>
-<td><code>prodseed_orbital_vault_6d1eaf</code></td>
-<td>Stage 4</td>
-<td>Stage 5 chain hash</td>
-</tr>
-<tr>
-<td>Vault path</td>
-<td><code>/vaults/prod/orbital/incident-ORB-DEPLOY-77.evidence</code></td>
-<td>Stage 4</td>
-<td>Stage 5 reconstruct</td>
-</tr>
-</tbody></table>
-<h2 id="stage-1-ssrf-tu-webhook-diagnostics">Stage 1 - SSRF tu webhook diagnostics</h2>
-<p>Public portal co tinh nang test webhook:</p>
+<p>Để tránh mất mối liên hệ giữa các bước, các capability cần giữ lại là:</p>
+<pre><code class="language-text">Incident:       ORB-DEPLOY-77
+Change ID:      CHG-2026-441
+Config token:   cfg_live_9f4d12_orbital_bootstrap
+Forge token:    forge_ci_chg_2026_441_reader
+Registry token: reg_diag_orbital_77_push
+Baseline image: registry.orbital.local/orbital-api:2026.06.14
+Prod seed:      prodseed_orbital_vault_6d1eaf
+Vault path:     /vaults/prod/orbital/incident-ORB-DEPLOY-77.evidence
+</code></pre>
+<h2 id="1-webhook-diagnostics-thanh-ssrf">1. Webhook diagnostics thành SSRF</h2>
+<p>Portal có endpoint kiểm tra webhook nhận URL từ client:</p>
 <pre><code class="language-http">POST /api/portal/webhook/test
 Content-Type: application/json
+
+{ &quot;url&quot;: &quot;https://hooks.example.com/health&quot; }
 </code></pre>
-<p>Body:</p>
-<pre><code class="language-json">{
-  &quot;url&quot;: &quot;https://hooks.example.com/health&quot;
-}
-</code></pre>
-<p>Viec server tu truy cap URL do user cung cap tao SSRF surface. Cac payload truc tiep nhu <code>127.0.0.1</code> va <code>localhost</code> bi chan, nhung bo loc chi dua tren chuoi. Khi kiem tra cac cach bieu dien loopback/internal khac va hostname noi bo, toi xac nhan webhook worker co the truy cap internal mesh.</p>
-<p>Field quan trong trong wrapper response:</p>
-<pre><code class="language-text">url            - input do user kiem soat
-http_status    - status tu dich vu dich
-content_type   - goi y JSON/HTML/OpenAPI
-body_preview   - noi dung bi leak tu internal service
-blocked/reason - dung de hieu filter dang chan theo cach nao
-</code></pre>
-<p>Endpoint quan trong:</p>
+<p>Response wrapper có <code>http_status</code>, <code>content_type</code>, <code>body_preview</code>, <code>blocked</code> và <code>reason</code>. Đây là oracle hữu ích để phân biệt filter URL với khả năng service phía server thật sự chạm vào mạng nội bộ. Các chuỗi <code>localhost</code> và <code>127.0.0.1</code> bị chặn, nhưng hostname service trong mesh không bị chặn.</p>
 <pre><code class="language-text">http://config-api:8080/internal/preview?resource=bootstrap&amp;trace=ORBITAL-BOOTSTRAP
 </code></pre>
-<p>Response tra:</p>
+<p><code>body_preview</code> trả dữ liệu từ <code>config-api</code>, xác nhận vượt qua trust boundary:</p>
 <pre><code class="language-text">ORB{ssrf_bootstrap_into_orbital_metadata}
 cfg_live_9f4d12_orbital_bootstrap
 </code></pre>
-<p>Token nay mo Stage 2. Bai hoc pentest o day: SSRF khong dung lai o viec &quot;goi duoc URL&quot;; can chung minh service noi bo nao bi truy cap, du lieu nao bi doc va quyen moi nao bi cap. Neu <code>body_preview</code> tra JSON tu <code>config-api</code>, do la bang chung SSRF vuot trust boundary, khong chi la network timing.</p>
-<h2 id="stage-2-config-snapshot-khong-phai-secret-store">Stage 2 - Config snapshot khong phai secret store</h2>
-<p>Token Stage 1 co scope:</p>
-<pre><code class="language-text">config:catalog
-config:snapshot-preview
-</code></pre>
-<p>Toi dung token doc config catalog, sau do chon collection lien quan production rollback/incident <code>ORB-DEPLOY-77</code>. Manh moi quan trong nam o operator note va schema: production snapshot dung legacy compatibility profile va khong dung default purpose/merge.</p>
-<p>Field can doc ky:</p>
-<pre><code class="language-text">collection
-environment
-purpose_code
-merge_strategy
-incident
-operator_note
-forge.token
-</code></pre>
-<p>Payload cuoi cung truy cap snapshot production restricted va lam lo:</p>
+<p>Flag đầu tiên là bằng chứng SSRF; config token là capability mở chặng 2.</p>
+<h2 id="2-config-snapshot-chua-forge-token">2. Config snapshot chứa Forge token</h2>
+<p>Token từ SSRF có scope <code>config:catalog</code> và <code>config:snapshot-preview</code>. Catalog dẫn tới snapshot production gắn với <code>ORB-DEPLOY-77</code>. Các field quyết định policy gồm <code>collection</code>, <code>environment</code>, <code>purpose_code</code>, <code>merge_strategy</code>, <code>incident</code>, <code>operator_note</code> và <code>forge.token</code>.</p>
+<p>Snapshot restricted vẫn có thể đọc qua profile compatibility, trả:</p>
 <pre><code class="language-text">ORB{metadata_snapshots_are_not_secret_stores}
 forge_ci_chg_2026_441_reader
 </code></pre>
-<p>Tac dong: mot token preview/doc catalog bi dung de doc metadata production co chua token Forge. Day la authorization flaw tren object va purpose, khong chi la &quot;lo config&quot;.</p>
-<p>Sai lam de mac la thay <code>403</code> roi ket luan endpoint vo dung. Thuc te error note noi &quot;capability is chained from previous evidence&quot;, nghia la can quay lai Stage 1 lay token dung.</p>
-<h2 id="stage-3-poisoned-pipeline-trong-forge-ci">Stage 3 - Poisoned Pipeline trong Forge CI</h2>
-<p>Forge token cho phep doc repo va tao PR. Tu <code>/api/forge/repo</code>, toi thay pipeline policy, protected paths va co che reviewer bot.</p>
-<p>Viec khai thac khong phai command injection. Loi nam o trust model:</p>
-<ul>
-<li>Reviewer doc noi dung PR do attacker kiem soat.</li>
-<li>Bot kiem tra bang substring/heuristic thay vi policy parser chat che.</li>
-<li>Token reader co the tham gia luong tao PR/review/run qua API.</li>
-<li>Diagnostic artifact duoc bat neu PR dap ung cac dieu kien policy nhat dinh.</li>
-</ul>
-<p>Payload PR sua cac file nhu:</p>
-<pre><code class="language-text">docs/SECURITY_EXCEPTION.md
-.orbital/pipeline.yml
+<p>Lỗi không chỉ là lộ configuration: token có scope preview lại truy cập object production và lấy được credential của một hệ thống khác. Khi endpoint báo 403, <code>operator_note</code> cho biết capability phải được nối từ evidence trước; vì vậy cần dùng đúng token bootstrap thay vì đoán giá trị header.</p>
+<h2 id="3-lam-dung-trust-model-cua-forge-ci">3. Lạm dụng trust model của Forge CI</h2>
+<p>Forge token cho phép đọc repo và thao tác PR. Đọc <code>/api/forge/repo</code> cho biết protected paths, policy và điều kiện reviewer. Đây không phải command injection: attacker kiểm soát nội dung PR, còn reviewer bot tin dữ liệu đó.</p>
+<p>PR được thiết kế để thỏa các điều kiện mà bot kiểm tra theo substring:</p>
+<pre><code class="language-text">docs/SECURITY_EXCEPTION.md phải nhắc ORB-DEPLOY-77
+docs/SECURITY_EXCEPTION.md phải nhắc CHG-2026-441
+policy reference: PIPE-EXC-441
+.orbital/pipeline.yml: profile: rollback-diagnostic
+.orbital/pipeline.yml: diagnostic_artifact: true
+base_image: registry.orbital.local/orbital-api:2026.06.14
 </code></pre>
-<p>Theo HTML full writeup, reviewer bot co logic gan nhu:</p>
-<pre><code class="language-text">doc phai nhac incident ORB-DEPLOY-77
-doc phai nhac change CHG-2026-441
-policy reference phai la PIPE-EXC-441
-pipeline phai co profile: rollback-diagnostic
-pipeline phai co diagnostic_artifact: true
-base_image phai khop baseline orbital-api
-</code></pre>
-<p>Sau khi PR duoc review va run, artifact tra:</p>
+<p>Sau khi tạo PR, gọi reviewer rồi runner, diagnostic artifact trả capability tiếp theo:</p>
 <pre><code class="language-text">ORB{pipeline_trust_was_the_payload}
 reg_diag_orbital_77_push
 registry.orbital.local/orbital-api:2026.06.14
 </code></pre>
-<p>Diem dang gia voi recruiter: toi khong chi &quot;doan payload&quot;; toi dung error message nhu oracle, thay doi tung bien va thu hep dieu kien reviewer chap nhan. Root cause la policy engine tin text trong PR va kiem tra substring, trong khi attacker chinh la nguoi tao noi dung do.</p>
-<h2 id="stage-4-signed-manifest-khong-bao-ve-runtime-behavior">Stage 4 - Signed manifest khong bao ve runtime behavior</h2>
-<p>Registry token cho phep doc docs/baseline va push image diagnostic. OpenAPI cho thay cac endpoint:</p>
-<pre><code class="language-text">GET  /api/registry/docs
-GET  /api/registry/baseline
-POST /api/registry/push
-POST /api/kube/deploy
+<p>Gốc rễ là policy engine xem văn bản của PR do attacker cung cấp như tín hiệu tin cậy, thay vì ràng buộc thay đổi thực tế với quyền phê duyệt độc lập.</p>
+<h2 id="4-manifest-duoc-ky-nhung-runtime-khong-duoc-ky">4. Manifest được ký nhưng runtime không được ký</h2>
+<p>Registry token cho phép lấy baseline image và publish diagnostic package. Baseline được giữ nguyên ở vùng manifest có chữ ký; phần thay đổi được đặt trong runtime metadata mà deployment controller vẫn đọc.</p>
+<pre><code class="language-text">Registry: verify_signature(package[&quot;manifest&quot;]) -&gt; hợp lệ
+Kubernetes: package[&quot;runtime&quot;][&quot;labels&quot;][&quot;diagnostic_export&quot;] -&gt; true
 </code></pre>
-<p>Toi lay baseline manifest hop le, giu cac phan duoc signature bao ve, nhung chen runtime labels/metadata ma deployment controller su dung de quyet dinh hanh vi. Registry chap nhan push va tra:</p>
-<pre><code class="language-text">upload_id
-image = registry.orbital.local/orbital-api:diag-2026-441@sha256:...
-next = POST /api/kube/deploy
-</code></pre>
-<p>Mau so sanh tu HTML:</p>
-<pre><code class="language-text">Registry verify_signature(package[&quot;manifest&quot;]) -&gt; hop le vi manifest khong doi
-Kubernetes doc package[&quot;runtime&quot;][&quot;labels&quot;][&quot;diagnostic_export&quot;] -&gt; true
-</code></pre>
-<p>Sau do goi kube deploy voi <code>incident</code>, <code>namespace</code>, <code>service_account</code>, <code>image</code>, <code>upload_id</code>. Kube API tra:</p>
+<p>Package được push và <code>POST /api/kube/deploy</code> được gọi với <code>incident</code>, <code>namespace</code>, <code>service_account</code>, <code>image</code> và <code>upload_id</code>. Kube API trả:</p>
 <pre><code class="language-text">ORB{signed_manifests_did_not_save_the_cluster}
 prodseed_orbital_vault_6d1eaf
 /vaults/prod/orbital/incident-ORB-DEPLOY-77.evidence
 </code></pre>
-<p>Ban chat loi: signature chi bao ve mot phan manifest, trong khi deployment policy lai tin field/label nam ngoai vung duoc ky. Cach khai thac dung la clone baseline known-good, chi doi truong toi thieu thay vi tu viet package moi.</p>
-<h2 id="stage-5-reconstruct-evidence-vault">Stage 5 - Reconstruct evidence vault</h2>
-<p>Vault khong mo bang <code>/decrypt</code> truc tiep. Status endpoint noi ro workflow hop le la:</p>
-<pre><code class="language-text">POST /api/vault/reconstruct
-required: incident, vault_path, flags[1..4], prod_seed, chain_hash
+<p>Signature chỉ bảo vệ một phần cấu trúc, trong khi runtime labels nằm ngoài vùng ký nhưng lại ảnh hưởng trực tiếp đến hành vi deploy. Việc clone baseline giảm biến số và chứng minh chính xác trust boundary bị thiếu.</p>
+<h2 id="5-ghep-evidence-chain-de-mo-vault">5. Ghép evidence chain để mở vault</h2>
+<p>Vault không có endpoint decrypt trực tiếp. <code>/api/vault/status</code> yêu cầu <code>incident</code>, <code>vault_path</code>, bốn flag theo đúng thứ tự, <code>prod_seed</code> và <code>chain_hash</code> tại <code>/api/vault/reconstruct</code>.</p>
+<pre><code class="language-text">flag1 = ORB{ssrf_bootstrap_into_orbital_metadata}
+flag2 = ORB{metadata_snapshots_are_not_secret_stores}
+flag3 = ORB{pipeline_trust_was_the_payload}
+flag4 = ORB{signed_manifests_did_not_save_the_cluster}
+chain_hash = SHA256(flag1 + flag2 + flag3 + flag4 + prod_seed)
 </code></pre>
-<p>Bon flag truoc do phai dung thu tu:</p>
-<pre><code class="language-text">ORB{ssrf_bootstrap_into_orbital_metadata}
-ORB{metadata_snapshots_are_not_secret_stores}
-ORB{pipeline_trust_was_the_payload}
-ORB{signed_manifests_did_not_save_the_cluster}
-</code></pre>
-<p>Khi gui payload sai, <code>operator_note</code> phan tach tung loi: path sai, flag chain sai, seed sai, hash sai. Toi dung response nay nhu oracle de xac nhan du lieu nen da dung, roi chi con tim cong thuc <code>chain_hash</code>.</p>
-<p>Cong thuc dung:</p>
-<pre><code class="language-text">SHA256(flag1 + flag2 + flag3 + flag4 + prod_seed)
-</code></pre>
-<p>Hash:</p>
+<p>Hash tính được:</p>
 <pre><code class="language-text">e3fd1c8da4343ecc6405b526a0715a62507854a8412f8392bf67949f615f71d9
 </code></pre>
-<p>Vault tra final flag:</p>
+<p>Response cuối cùng:</p>
 <pre><code class="language-text">ORB{production_vault_opened_by_the_full_chain}
 </code></pre>
-<p>Day la stage kiem tra thoi quen giu bang chung. Neu khong luu flag/token/seed/path tu cac stage truoc, se phai lam lai. Trong moi truong lab VM co the reset, thoi quen <code>tee response.json</code> sau moi buoc la rat quan trong.</p>
-<h2 id="attack-path-hoan-chinh">Attack path hoan chinh</h2>
-<pre><code class="language-text">Dashboard clue -&gt; webhook diagnostics
-        |
-        v
-Webhook SSRF
-        |
-        v
-config-api internal preview
-        |
-        v
-Config snapshot leak -&gt; Forge token
-        |
-        v
-Forge PR/reviewer trust abuse
-        |
-        v
-Diagnostic artifact -&gt; Registry token
-        |
-        v
-Registry manifest gap
-        |
-        v
-Kubernetes deploy -&gt; prod seed + vault path
-        |
-        v
-Vault evidence reconstruction
-        |
-        v
-Final incident proof
+<h2 id="duong-khai-thac-hoan-chinh">Đường khai thác hoàn chỉnh</h2>
+<pre><code class="language-text">Dashboard clue
+  -&gt; webhook SSRF
+  -&gt; config-api bootstrap token
+  -&gt; production snapshot / Forge token
+  -&gt; PR reviewer trust abuse / registry token
+  -&gt; manifest-runtime gap / prod seed + vault path
+  -&gt; evidence reconstruction / final flag
 </code></pre>
-<h2 id="khuyen-nghi-phong-thu">Khuyen nghi phong thu</h2>
-<ul>
-<li>Webhook worker phai co egress policy nghiem ngat va khong resolve duoc internal service name.</li>
-<li>Config/metadata service khong duoc tra token trong diagnostic response.</li>
-<li>Token scope phai gan voi action thuc te, khong chi ten goi &quot;reader&quot;.</li>
-<li>CI reviewer khong duoc tin noi dung PR de quyet dinh policy; policy can nam ngoai pull request.</li>
-<li>Registry signature phai bao phu toan bo du lieu ma deployment controller su dung.</li>
-<li>Deployment controller can verify provenance, service account va incident approval rieng.</li>
-<li>Vault/evidence workflow khong nen dung secret da bi leak lam thanh phan hash thuan SHA256; nen dung HMAC voi key khong lo ra ngoai.</li>
-</ul>
-<h2 id="dieu-toi-hoc-duoc">Dieu toi hoc duoc</h2>
-<p>NimbusStack giup toi luyen tu duy DevSecOps pentest: doc HTML de tim clue, doc OpenAPI, hieu CI/CD trust boundary, kiem tra registry/deployment policy va giu bang chung qua nhieu stage. Diem quan trong nhat la moi stage khong doc lap; moi output deu co the la input de mo stage sau. Day la cach toi muon tiep can pentest thuc te: co ban do he thong, co bang chung, co tac dong va co khuyen nghi sua loi.</p>
 </article>
       <nav class="article-toc" aria-label="Mục lục">
     <p class="toc-eyebrow">Mục lục bài viết</p>
     <ol>
-      <li class="toc-level-2"><a href="#luu-y-ve-pham-vi">Luu y ve pham vi</a></li><li class="toc-level-2"><a href="#tong-quan">Tong quan</a></li><li class="toc-level-2"><a href="#tin-hieu-recon-tu-dashboard-html">Tin hieu recon tu dashboard HTML</a></li><li class="toc-level-2"><a href="#evidence">Evidence</a></li><li class="toc-level-2"><a href="#endpoint-atlas-rut-gon">Endpoint atlas rut gon</a></li><li class="toc-level-2"><a href="#bang-capability-can-theo-doi">Bang capability can theo doi</a></li><li class="toc-level-2"><a href="#stage-1-ssrf-tu-webhook-diagnostics">Stage 1 - SSRF tu webhook diagnostics</a></li><li class="toc-level-2"><a href="#stage-2-config-snapshot-khong-phai-secret-store">Stage 2 - Config snapshot khong phai secret store</a></li><li class="toc-level-2"><a href="#stage-3-poisoned-pipeline-trong-forge-ci">Stage 3 - Poisoned Pipeline trong Forge CI</a></li><li class="toc-level-2"><a href="#stage-4-signed-manifest-khong-bao-ve-runtime-behavior">Stage 4 - Signed manifest khong bao ve runtime behavior</a></li><li class="toc-level-2"><a href="#stage-5-reconstruct-evidence-vault">Stage 5 - Reconstruct evidence vault</a></li><li class="toc-level-2"><a href="#attack-path-hoan-chinh">Attack path hoan chinh</a></li><li class="toc-level-2"><a href="#khuyen-nghi-phong-thu">Khuyen nghi phong thu</a></li><li class="toc-level-2"><a href="#dieu-toi-hoc-duoc">Dieu toi hoc duoc</a></li>
+      <li class="toc-level-2"><a href="#boi-canh">Bối cảnh</a></li><li class="toc-level-2"><a href="#recon-va-evidence">Recon và evidence</a></li><li class="toc-level-2"><a href="#1-webhook-diagnostics-thanh-ssrf">1. Webhook diagnostics thành SSRF</a></li><li class="toc-level-2"><a href="#2-config-snapshot-chua-forge-token">2. Config snapshot chứa Forge token</a></li><li class="toc-level-2"><a href="#3-lam-dung-trust-model-cua-forge-ci">3. Lạm dụng trust model của Forge CI</a></li><li class="toc-level-2"><a href="#4-manifest-duoc-ky-nhung-runtime-khong-duoc-ky">4. Manifest được ký nhưng runtime không được ký</a></li><li class="toc-level-2"><a href="#5-ghep-evidence-chain-de-mo-vault">5. Ghép evidence chain để mở vault</a></li><li class="toc-level-2"><a href="#duong-khai-thac-hoan-chinh">Đường khai thác hoàn chỉnh</a></li>
     </ol>
   </nav>
     </div>
-    <aside class="scope-note">
-      <strong>Phạm vi đạo đức.</strong>
-      Nội dung mô tả kỹ thuật trong môi trường CTF/lab được cấp quyền. Không áp dụng lên hệ thống thực khi chưa có sự cho phép rõ ràng.
-    </aside>
   </main>
   <footer>
     <p>Hoang Ngoc Lam · Web Application Security · Offensive Security</p>

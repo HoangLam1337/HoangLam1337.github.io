@@ -12,7 +12,7 @@
   <div class="noise" aria-hidden="true"></div>
   <header class="article-header">
     <a class="brand" href="../../../">HL<span>//</span>SEC</a>
-    <a class="back-link" href="../../../#writeups">← Tất cả writeup</a>
+    <a class="back-link" href="../../../events/">← Danh mục cuộc thi</a>
   </header>
   <main>
     <section class="article-hero">
@@ -21,16 +21,16 @@
       <p class="article-summary">API key bị nhúng phía client kết hợp tài liệu Swagger/OpenAPI công khai làm lộ endpoint lấy flag.</p>
       <div class="article-meta">
         <span>2026-07-19</span>
-        <span>10 phút</span>
         <span>304 điểm</span>
-        <span>Hoàn tất</span>
       </div>
       <div class="skill-tags"><span>Client-side secret</span><span>OpenAPI</span><span>API discovery</span></div>
     </section>
-    
     <div class="article-layout">
       <article class="writeup-body"><blockquote>
-<p>Category: Web<br>Difficulty: 304 points<br>Challenge author: The DT<br>Flag: <code>LYKNCTF{777ad080545e4117b7ccc099f69b17bc}</code></p>
+<p>Category: Web<br>Difficulty: 304 points  </p>
+<blockquote>
+<p>Flag: <code>LYKNCTF{777ad080545e4117b7ccc099f69b17bc}</code></p>
+</blockquote>
 </blockquote>
 <h2 id="1-tom-tat-ngan-gon">1. Tóm tắt ngắn gọn</h2>
 <p>Bài <strong>Gold hunters</strong> là một thử thách Web có hướng khai thác chính là <strong>lộ thông tin phía client</strong> và <strong>lộ tài liệu API backend</strong>.</p>
@@ -171,27 +171,6 @@ curl -s &quot;$BASE/api/get-flag&quot;   -H &quot;X-API-Key: $KEY&quot; | jq .
 <p>Trong môi trường production, API docs nên bị tắt hoặc chỉ cho admin/internal network truy cập.</p>
 <h3 id="83-security-by-obscurity">8.3. Security by obscurity</h3>
 <p>Endpoint <code>/api/get-flag</code> bị “ẩn” khỏi frontend, nhưng backend vẫn expose endpoint đó. Việc không hiển thị link trên UI không có nghĩa là endpoint an toàn.</p>
-<h2 id="9-bai-hoc-pentest-rut-ra">9. Bài học pentest rút ra</h2>
-<p>Khi gặp một web app đơn giản, đừng chỉ test SQLi/XSS ngay. Hãy đi theo thứ tự:</p>
-<pre><code class="language-text">1. Xem source HTML.
-2. Xem file JS bundle.
-3. Kiểm tra Network tab.
-4. Dò các route API.
-5. Tìm Swagger/OpenAPI docs.
-6. Kiểm tra secret/token/API key có bị lộ ở client không.
-7. Dùng key/token đó gọi các endpoint backend.
-</code></pre>
-<p>Trong bài này, hướng đúng không phải injection mà là <strong>đọc thông tin bị lộ</strong>.</p>
-<h2 id="10-cach-phong-tranh-trong-thuc-te">10. Cách phòng tránh trong thực tế</h2>
-<p>Nếu đây là một hệ thống thật, nên sửa như sau:</p>
-<ul>
-<li>Không nhúng API key/server secret vào HTML hoặc JavaScript.</li>
-<li>Tắt <code>/api/docs</code>, <code>/api/redoc</code>, <code>/api/openapi.json</code> ở production hoặc đặt xác thực mạnh.</li>
-<li>Không đưa endpoint nhạy cảm vào OpenAPI public schema.</li>
-<li>Route nhạy cảm phải kiểm tra quyền thực sự, không chỉ dựa vào một API key lộ phía client.</li>
-<li>Phân biệt rõ public API key và private server secret.</li>
-<li>Log và giám sát các request tới endpoint nhạy cảm.</li>
-</ul>
 <h2 id="11-hinh-anh-minh-chung">11. Hình ảnh minh chứng</h2>
 <p><img src="../../../static/img/lyknctf/gold-hunters/assets/01_challenge_modal.png" alt="Màn hình challenge Gold hunters trên CTFd, mô tả “Right in front of your eyes”."></p>
 <p><em>Màn hình challenge Gold hunters trên CTFd, mô tả “Right in front of your eyes”. Kích thước: 1212x937.</em></p>
@@ -224,14 +203,10 @@ curl -s &quot;$BASE/api/get-flag&quot; -H &quot;X-API-Key: $KEY&quot; | jq .
       <nav class="article-toc" aria-label="Mục lục">
     <p class="toc-eyebrow">Mục lục bài viết</p>
     <ol>
-      <li class="toc-level-2"><a href="#1-tom-tat-ngan-gon">1. Tóm tắt ngắn gọn</a></li><li class="toc-level-2"><a href="#2-recon-ban-dau">2. Recon ban đầu</a></li><li class="toc-level-2"><a href="#3-phat-hien-api-key-trong-source-html">3. Phát hiện API key trong source HTML</a></li><li class="toc-level-2"><a href="#4-phan-tich-javascript-frontend">4. Phân tích JavaScript frontend</a></li><li class="toc-level-2"><a href="#5-xac-nhan-apicontact-co-xac-thuc-bang-api-key">5. Xác nhận /api/contact có xác thực bằng API key</a></li><li class="toc-level-2"><a href="#6-tim-tai-lieu-api-bi-public">6. Tìm tài liệu API bị public</a></li><li class="toc-level-2"><a href="#7-khai-thac-lay-flag">7. Khai thác lấy flag</a></li><li class="toc-level-2"><a href="#8-root-cause-loi-nam-o-dau">8. Root cause — lỗi nằm ở đâu?</a></li><li class="toc-level-3"><a href="#81-client-side-secret-disclosure">8.1. Client-side secret disclosure</a></li><li class="toc-level-3"><a href="#82-swaggeropenapi-public">8.2. Swagger/OpenAPI public</a></li><li class="toc-level-3"><a href="#83-security-by-obscurity">8.3. Security by obscurity</a></li><li class="toc-level-2"><a href="#9-bai-hoc-pentest-rut-ra">9. Bài học pentest rút ra</a></li><li class="toc-level-2"><a href="#10-cach-phong-tranh-trong-thuc-te">10. Cách phòng tránh trong thực tế</a></li><li class="toc-level-2"><a href="#11-hinh-anh-minh-chung">11. Hình ảnh minh chứng</a></li><li class="toc-level-2"><a href="#12-script-tai-hien-nhanh">12. Script tái hiện nhanh</a></li><li class="toc-level-2"><a href="#final-flag">Final flag</a></li>
+      <li class="toc-level-2"><a href="#1-tom-tat-ngan-gon">1. Tóm tắt ngắn gọn</a></li><li class="toc-level-2"><a href="#2-recon-ban-dau">2. Recon ban đầu</a></li><li class="toc-level-2"><a href="#3-phat-hien-api-key-trong-source-html">3. Phát hiện API key trong source HTML</a></li><li class="toc-level-2"><a href="#4-phan-tich-javascript-frontend">4. Phân tích JavaScript frontend</a></li><li class="toc-level-2"><a href="#5-xac-nhan-apicontact-co-xac-thuc-bang-api-key">5. Xác nhận /api/contact có xác thực bằng API key</a></li><li class="toc-level-2"><a href="#6-tim-tai-lieu-api-bi-public">6. Tìm tài liệu API bị public</a></li><li class="toc-level-2"><a href="#7-khai-thac-lay-flag">7. Khai thác lấy flag</a></li><li class="toc-level-2"><a href="#8-root-cause-loi-nam-o-dau">8. Root cause — lỗi nằm ở đâu?</a></li><li class="toc-level-3"><a href="#81-client-side-secret-disclosure">8.1. Client-side secret disclosure</a></li><li class="toc-level-3"><a href="#82-swaggeropenapi-public">8.2. Swagger/OpenAPI public</a></li><li class="toc-level-3"><a href="#83-security-by-obscurity">8.3. Security by obscurity</a></li><li class="toc-level-2"><a href="#11-hinh-anh-minh-chung">11. Hình ảnh minh chứng</a></li><li class="toc-level-2"><a href="#12-script-tai-hien-nhanh">12. Script tái hiện nhanh</a></li><li class="toc-level-2"><a href="#final-flag">Final flag</a></li>
     </ol>
   </nav>
     </div>
-    <aside class="scope-note">
-      <strong>Phạm vi đạo đức.</strong>
-      Nội dung mô tả kỹ thuật trong môi trường CTF/lab được cấp quyền. Không áp dụng lên hệ thống thực khi chưa có sự cho phép rõ ràng.
-    </aside>
   </main>
   <footer>
     <p>Hoang Ngoc Lam · Web Application Security · Offensive Security</p>

@@ -12,7 +12,7 @@
   <div class="noise" aria-hidden="true"></div>
   <header class="article-header">
     <a class="brand" href="../../../">HL<span>//</span>SEC</a>
-    <a class="back-link" href="../../../#writeups">← Tất cả writeup</a>
+    <a class="back-link" href="../../../events/">← Danh mục cuộc thi</a>
   </header>
   <main>
     <section class="article-hero">
@@ -21,13 +21,10 @@
       <p class="article-summary">Nhật ký điều tra nhiều stage: bypass 403, forge session, plugin RCE, nhận diện decoy và pivot vào metadata/internal network.</p>
       <div class="article-meta">
         <span>2026-07-19</span>
-        <span>22 phút</span>
         <span>Research</span>
-        <span>Chưa xác nhận final flag</span>
       </div>
       <div class="skill-tags"><span>Session forgery</span><span>RCE</span><span>Metadata</span><span>Pivoting</span><span>OSINT</span></div>
     </section>
-    
     <div class="article-layout">
       <article class="writeup-body"><blockquote>
 <p><strong>Trạng thái tài liệu:</strong> bản writeup kỹ thuật dựa trên toàn bộ dữ kiện/log/screenshot hiện có trong quá trình giải. Ở thời điểm đóng gói, mình đã khai thác được Stage 1, đọc được <code>flag.txt</code> giả, pivot/recon được metadata và next-server hint, nhưng <strong>chưa xác nhận final flag thật</strong>. Phần cuối ghi rõ hướng tiếp theo để hoàn thiện khi có thêm dữ kiện.</p>
@@ -363,34 +360,6 @@ Parsley, Sage, Rosemary, Thyme, Lavender?
 <li>access key cho endpoint chỉ xuất hiện sau khi tìm đúng channel/user/bio/role,</li>
 <li>secret để xác thực tới next server nội bộ, không phải HTTP header phổ thông.</li>
 </ul>
-<h2 id="14-bai-hoc-pentest-rut-ra">14. Bài học pentest rút ra</h2>
-<h3 id="141-dung-chi-scan-path">14.1 Đừng chỉ scan path</h3>
-<p>Ban đầu attack surface rất nhỏ. Nếu chỉ dirsearch sẽ bế tắc. Header và hint ngôn ngữ tự nhiên quan trọng hơn.</p>
-<h3 id="142-hint-co-the-la-du-lieu-ky-thuat">14.2 Hint có thể là dữ liệu kỹ thuật</h3>
-<p>“Vòng thạch anh vuốt ve màn đêm” không phải text trang trí. Nó dẫn tới artist Ayase, rồi biến thành <code>User-Agent: ayase/1.0</code>.</p>
-<h3 id="143-cookie-signing-phai-doc-dung-format">14.3 Cookie signing phải đọc đúng format</h3>
-<p>Cookie <code>base64(json).hmac</code> có thể forge nếu biết key. Hint <code>host + &quot;:whmtoken_v2&quot;</code> cùng header <code>X-WHM-Node</code> là đủ để tạo admin session.</p>
-<h3 id="144-rce-khong-chi-de-doc-flag">14.4 RCE không chỉ để đọc flag</h3>
-<p>Sau RCE, điều quan trọng là dùng container như trạm pivot:</p>
-<ul>
-<li>đọc source,</li>
-<li>đọc environment,</li>
-<li>scan mạng nội bộ,</li>
-<li>query metadata service,</li>
-<li>phân biệt fake breadcrumb và target thật.</li>
-</ul>
-<h3 id="145-nmap-service-name-khong-phai-su-that-tuyet-doi">14.5 Nmap service name không phải sự thật tuyệt đối</h3>
-<p><code>afs3-callback</code> chỉ là nhãn mặc định cho port 7001. Banner thực tế mới quan trọng: <code>Werkzeug/Flask</code>.</p>
-<h3 id="146-metadata-service-la-nguon-thong-tin-cuc-manh">14.6 Metadata service là nguồn thông tin cực mạnh</h3>
-<p>Trong cloud/OpenStack, <code>169.254.169.254</code> có thể lộ:</p>
-<ul>
-<li>hostname,</li>
-<li>project id,</li>
-<li>public keys,</li>
-<li>network data,</li>
-<li>user-data/vendor-data.</li>
-</ul>
-<p>Đây là tư duy quan trọng khi đi từ web RCE sang cloud/internal recon.</p>
 <h2 id="15-trang-thai-hien-tai-va-todo-de-hoan-thien-final-solve">15. Trạng thái hiện tại và TODO để hoàn thiện final solve</h2>
 <p>Đã hoàn thành:</p>
 <ul>
@@ -423,14 +392,10 @@ logs/latest_terminal_log.txt
       <nav class="article-toc" aria-label="Mục lục">
     <p class="toc-eyebrow">Mục lục bài viết</p>
     <ol>
-      <li class="toc-level-2"><a href="#1-tom-tat-nhanh">1. Tóm tắt nhanh</a></li><li class="toc-level-2"><a href="#2-bang-chung-hinh-anh">2. Bằng chứng hình ảnh</a></li><li class="toc-level-3"><a href="#21-challenge-tren-ctfd">2.1 Challenge trên CTFd</a></li><li class="toc-level-3"><a href="#22-breadcrumb-stage-5-tu-discord">2.2 Breadcrumb Stage 5 từ Discord</a></li><li class="toc-level-3"><a href="#23-403-ban-dau-va-hint-tieng-viet">2.3 403 ban đầu và hint tiếng Việt</a></li><li class="toc-level-3"><a href="#24-recon-endpoint-ban-dau">2.4 Recon endpoint ban đầu</a></li><li class="toc-level-3"><a href="#25-trang-login-whm">2.5 Trang login WHM</a></li><li class="toc-level-3"><a href="#26-health-endpoint">2.6 Health endpoint</a></li><li class="toc-level-3"><a href="#27-hint-artistkey">2.7 Hint artist/key</a></li><li class="toc-level-3"><a href="#28-hint-session-key">2.8 Hint session key</a></li><li class="toc-level-3"><a href="#29-hint-khong-co-port-8443">2.9 Hint “không có port 8443”</a></li><li class="toc-level-3"><a href="#210-hint-discord-participant-moi">2.10 Hint Discord participant mới</a></li><li class="toc-level-3"><a href="#211-token-la-access-key-cua-next-server">2.11 Token là access key của next server</a></li><li class="toc-level-2"><a href="#3-recon-va-phat-hien-ban-dau">3. Recon và phát hiện ban đầu</a></li><li class="toc-level-2"><a href="#4-bypass-lop-403-bang-user-agent">4. Bypass lớp 403 bằng User-Agent</a></li><li class="toc-level-2"><a href="#5-forge-admin-session">5. Forge admin session</a></li><li class="toc-level-2"><a href="#6-upload-plugin-va-rce">6. Upload plugin và RCE</a></li><li class="toc-level-2"><a href="#7-doc-source-de-xac-nhan-fake-breadcrumb">7. Đọc source để xác nhận fake breadcrumb</a></li><li class="toc-level-2"><a href="#8-kiem-chung-decoy-8443-va-y-nghia-afs3-callback">8. Kiểm chứng decoy 8443 và ý nghĩa afs3-callback</a></li><li class="toc-level-2"><a href="#9-pivotrecon-tu-container-stage-1">9. Pivot/recon từ container Stage 1</a></li><li class="toc-level-2"><a href="#10-kiem-tra-container-escapesecrets">10. Kiểm tra container escape/secrets</a></li><li class="toc-level-2"><a href="#11-openstack-metadata-service">11. OpenStack metadata service</a></li><li class="toc-level-2"><a href="#12-internal-network-scan">12. Internal network scan</a></li><li class="toc-level-2"><a href="#13-hint-discord-moi-va-huong-suy-luan">13. Hint Discord mới và hướng suy luận</a></li><li class="toc-level-2"><a href="#14-bai-hoc-pentest-rut-ra">14. Bài học pentest rút ra</a></li><li class="toc-level-3"><a href="#141-dung-chi-scan-path">14.1 Đừng chỉ scan path</a></li><li class="toc-level-3"><a href="#142-hint-co-the-la-du-lieu-ky-thuat">14.2 Hint có thể là dữ liệu kỹ thuật</a></li><li class="toc-level-3"><a href="#143-cookie-signing-phai-doc-dung-format">14.3 Cookie signing phải đọc đúng format</a></li><li class="toc-level-3"><a href="#144-rce-khong-chi-de-doc-flag">14.4 RCE không chỉ để đọc flag</a></li><li class="toc-level-3"><a href="#145-nmap-service-name-khong-phai-su-that-tuyet-doi">14.5 Nmap service name không phải sự thật tuyệt đối</a></li><li class="toc-level-3"><a href="#146-metadata-service-la-nguon-thong-tin-cuc-manh">14.6 Metadata service là nguồn thông tin cực mạnh</a></li><li class="toc-level-2"><a href="#15-trang-thai-hien-tai-va-todo-de-hoan-thien-final-solve">15. Trạng thái hiện tại và TODO để hoàn thiện final solve</a></li><li class="toc-level-2"><a href="#16-appendix-lenh-chinh">16. Appendix lệnh chính</a></li>
+      <li class="toc-level-2"><a href="#1-tom-tat-nhanh">1. Tóm tắt nhanh</a></li><li class="toc-level-2"><a href="#2-bang-chung-hinh-anh">2. Bằng chứng hình ảnh</a></li><li class="toc-level-3"><a href="#21-challenge-tren-ctfd">2.1 Challenge trên CTFd</a></li><li class="toc-level-3"><a href="#22-breadcrumb-stage-5-tu-discord">2.2 Breadcrumb Stage 5 từ Discord</a></li><li class="toc-level-3"><a href="#23-403-ban-dau-va-hint-tieng-viet">2.3 403 ban đầu và hint tiếng Việt</a></li><li class="toc-level-3"><a href="#24-recon-endpoint-ban-dau">2.4 Recon endpoint ban đầu</a></li><li class="toc-level-3"><a href="#25-trang-login-whm">2.5 Trang login WHM</a></li><li class="toc-level-3"><a href="#26-health-endpoint">2.6 Health endpoint</a></li><li class="toc-level-3"><a href="#27-hint-artistkey">2.7 Hint artist/key</a></li><li class="toc-level-3"><a href="#28-hint-session-key">2.8 Hint session key</a></li><li class="toc-level-3"><a href="#29-hint-khong-co-port-8443">2.9 Hint “không có port 8443”</a></li><li class="toc-level-3"><a href="#210-hint-discord-participant-moi">2.10 Hint Discord participant mới</a></li><li class="toc-level-3"><a href="#211-token-la-access-key-cua-next-server">2.11 Token là access key của next server</a></li><li class="toc-level-2"><a href="#3-recon-va-phat-hien-ban-dau">3. Recon và phát hiện ban đầu</a></li><li class="toc-level-2"><a href="#4-bypass-lop-403-bang-user-agent">4. Bypass lớp 403 bằng User-Agent</a></li><li class="toc-level-2"><a href="#5-forge-admin-session">5. Forge admin session</a></li><li class="toc-level-2"><a href="#6-upload-plugin-va-rce">6. Upload plugin và RCE</a></li><li class="toc-level-2"><a href="#7-doc-source-de-xac-nhan-fake-breadcrumb">7. Đọc source để xác nhận fake breadcrumb</a></li><li class="toc-level-2"><a href="#8-kiem-chung-decoy-8443-va-y-nghia-afs3-callback">8. Kiểm chứng decoy 8443 và ý nghĩa afs3-callback</a></li><li class="toc-level-2"><a href="#9-pivotrecon-tu-container-stage-1">9. Pivot/recon từ container Stage 1</a></li><li class="toc-level-2"><a href="#10-kiem-tra-container-escapesecrets">10. Kiểm tra container escape/secrets</a></li><li class="toc-level-2"><a href="#11-openstack-metadata-service">11. OpenStack metadata service</a></li><li class="toc-level-2"><a href="#12-internal-network-scan">12. Internal network scan</a></li><li class="toc-level-2"><a href="#13-hint-discord-moi-va-huong-suy-luan">13. Hint Discord mới và hướng suy luận</a></li><li class="toc-level-2"><a href="#15-trang-thai-hien-tai-va-todo-de-hoan-thien-final-solve">15. Trạng thái hiện tại và TODO để hoàn thiện final solve</a></li><li class="toc-level-2"><a href="#16-appendix-lenh-chinh">16. Appendix lệnh chính</a></li>
     </ol>
   </nav>
     </div>
-    <aside class="scope-note">
-      <strong>Phạm vi đạo đức.</strong>
-      Nội dung mô tả kỹ thuật trong môi trường CTF/lab được cấp quyền. Không áp dụng lên hệ thống thực khi chưa có sự cho phép rõ ràng.
-    </aside>
   </main>
   <footer>
     <p>Hoang Ngoc Lam · Web Application Security · Offensive Security</p>

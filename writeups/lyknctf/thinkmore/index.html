@@ -12,7 +12,7 @@
   <div class="noise" aria-hidden="true"></div>
   <header class="article-header">
     <a class="brand" href="../../../">HL<span>//</span>SEC</a>
-    <a class="back-link" href="../../../#writeups">← Tất cả writeup</a>
+    <a class="back-link" href="../../../events/">← Danh mục cuộc thi</a>
   </header>
   <main>
     <section class="article-hero">
@@ -21,18 +21,12 @@
       <p class="article-summary">Nối SSRF bypass, source-map disclosure và forged invite token thành quyền admin, sau đó khai thác Jinja2 SSTI đọc flag.</p>
       <div class="article-meta">
         <span>2026-07-19</span>
-        <span>20 phút</span>
         <span>484 điểm</span>
-        <span>Hoàn tất</span>
       </div>
       <div class="skill-tags"><span>SSRF</span><span>Source map</span><span>Token forgery</span><span>Jinja2 SSTI</span></div>
     </section>
-    
     <div class="article-layout">
       <article class="writeup-body"><p><strong>Category:</strong> Web<br><strong>Challenge:</strong> ThinkMore<br><strong>Điểm:</strong> 484<br><strong>Mục tiêu:</strong> phân tích luồng hoạt động của Vendor Review Portal, nối nhiều lỗi nhỏ thành chuỗi khai thác hoàn chỉnh.<br><strong>Flag:</strong> <code>LYKNCTF{372034f94bac4a11b84aa180e9da8f88}</code></p>
-<blockquote>
-<p>Bài viết này chỉ mô tả lại quá trình giải trong môi trường CTF được cấp quyền. Không áp dụng các kỹ thuật này lên hệ thống thật khi chưa được phép.</p>
-</blockquote>
 <p><img src="../../../static/img/lyknctf/thinkmore/assets/images/screenshot_01_7d4a98ae.png" alt="Challenge info"></p>
 <h2 id="1-tom-tat-huong-giai">1. Tóm tắt hướng giải</h2>
 <p>Luồng khai thác cuối cùng:</p>
@@ -275,36 +269,6 @@ Available context fields: customer_name, reviewer_name, amount.
 Hãy hỏi “input này đi tới service nào, được xử lý bởi ai, và output nằm ở đâu?”
 </code></pre>
 <hr>
-<h2 id="14-cach-va-neu-day-la-he-thong-that">14. Cách vá nếu đây là hệ thống thật</h2>
-<p>Một số hướng phòng thủ:</p>
-<ul>
-<li>Không render trực tiếp input người dùng như template.</li>
-<li>Nếu bắt buộc dùng template động, dùng sandbox nghiêm ngặt và allowlist biến/hàm.</li>
-<li>Không deploy source map/debug endpoint ở production.</li>
-<li>Invite token phải dùng secret server-side không lộ qua client/debug.</li>
-<li>Không tin role/scope nếu token có thể tự ký hoặc lộ công thức ký.</li>
-<li>Với SSRF, cần normalize URL/IP trước khi allow/block.</li>
-<li>Chặn toàn bộ private network, loopback, link-local, metadata IP.</li>
-<li>Renderer worker nên chạy quyền thấp, không mount flag/secret nếu không cần.</li>
-<li>Tách network giữa frontend và internal service bằng policy rõ ràng.</li>
-</ul>
-<hr>
-<h2 id="15-ghi-chu-portfolio-intern-pentest">15. Ghi chú portfolio intern pentest</h2>
-<p>Khi đưa bài này vào blog xin intern pentest, mình nên nhấn mạnh các kỹ năng thể hiện được:</p>
-<pre><code class="language-text">- Recon từ UI, HTTP header, JS và route behavior.
-- Đọc hint kỹ thay vì brute force mù.
-- Phân tích client-side validation và server-side behavior.
-- Tìm và khai thác SSRF trong môi trường CTF.
-- Hiểu cách source map/debug leak làm lộ logic bảo mật.
-- Tự dựng payload ký token theo logic reverse được.
-- Xác định template engine và khai thác SSTI trong lab.
-- Biết rút ra khuyến nghị phòng thủ sau khai thác.
-</code></pre>
-<p>Một câu mô tả ngắn có thể dùng trong CV/blog:</p>
-<blockquote>
-<p>Solved a multi-stage web CTF challenge by chaining authenticated recon, SSRF to an internal renderer, source-map secret leakage, forged invite-token privilege escalation, and Jinja2 SSTI in an invoice preview worker to retrieve the flag.</p>
-</blockquote>
-<hr>
 <h2 id="16-phu-luc-anh">16. Phụ lục ảnh</h2>
 <p>Toàn bộ ảnh gốc và ảnh bằng chứng nằm trong thư mục:</p>
 <pre><code class="language-text">assets/images/
@@ -317,14 +281,10 @@ Hãy hỏi “input này đi tới service nào, được xử lý bởi ai, và
       <nav class="article-toc" aria-label="Mục lục">
     <p class="toc-eyebrow">Mục lục bài viết</p>
     <ol>
-      <li class="toc-level-2"><a href="#1-tom-tat-huong-giai">1. Tóm tắt hướng giải</a></li><li class="toc-level-2"><a href="#2-recon-ban-dau">2. Recon ban đầu</a></li><li class="toc-level-2"><a href="#3-doc-javascript-filter-phia-client-khong-phai-bao-mat-that">3. Đọc JavaScript: filter phía client không phải bảo mật thật</a></li><li class="toc-level-2"><a href="#4-enum-route-dung-cach">4. Enum route đúng cách</a></li><li class="toc-level-2"><a href="#5-xac-nhan-ssti-surface-o-profile">5. Xác nhận SSTI surface ở profile</a></li><li class="toc-level-2"><a href="#6-phan-tich-mirror-entry-point-ssrf">6. Phân tích /mirror: entry point SSRF</a></li><li class="toc-level-2"><a href="#7-internal-renderer-debug-leak">7. Internal renderer debug leak</a></li><li class="toc-level-2"><a href="#8-source-map-lo-route-an-va-cong-thuc-tao-token">8. Source map lộ route ẩn và công thức tạo token</a></li><li class="toc-level-2"><a href="#9-forge-invite-token-admin">9. Forge invite token admin</a></li><li class="toc-level-2"><a href="#10-admin-billing-template">10. Admin Billing Template</a></li><li class="toc-level-2"><a href="#11-xac-dinh-engine-la-jinja2">11. Xác định engine là Jinja2</a></li><li class="toc-level-2"><a href="#12-doc-flag-qua-jinja2-ssti-trong-worker">12. Đọc flag qua Jinja2 SSTI trong worker</a></li><li class="toc-level-2"><a href="#13-chuoi-loi-bao-mat-trong-bai">13. Chuỗi lỗi bảo mật trong bài</a></li><li class="toc-level-2"><a href="#14-cach-va-neu-day-la-he-thong-that">14. Cách vá nếu đây là hệ thống thật</a></li><li class="toc-level-2"><a href="#15-ghi-chu-portfolio-intern-pentest">15. Ghi chú portfolio intern pentest</a></li><li class="toc-level-2"><a href="#16-phu-luc-anh">16. Phụ lục ảnh</a></li>
+      <li class="toc-level-2"><a href="#1-tom-tat-huong-giai">1. Tóm tắt hướng giải</a></li><li class="toc-level-2"><a href="#2-recon-ban-dau">2. Recon ban đầu</a></li><li class="toc-level-2"><a href="#3-doc-javascript-filter-phia-client-khong-phai-bao-mat-that">3. Đọc JavaScript: filter phía client không phải bảo mật thật</a></li><li class="toc-level-2"><a href="#4-enum-route-dung-cach">4. Enum route đúng cách</a></li><li class="toc-level-2"><a href="#5-xac-nhan-ssti-surface-o-profile">5. Xác nhận SSTI surface ở profile</a></li><li class="toc-level-2"><a href="#6-phan-tich-mirror-entry-point-ssrf">6. Phân tích /mirror: entry point SSRF</a></li><li class="toc-level-2"><a href="#7-internal-renderer-debug-leak">7. Internal renderer debug leak</a></li><li class="toc-level-2"><a href="#8-source-map-lo-route-an-va-cong-thuc-tao-token">8. Source map lộ route ẩn và công thức tạo token</a></li><li class="toc-level-2"><a href="#9-forge-invite-token-admin">9. Forge invite token admin</a></li><li class="toc-level-2"><a href="#10-admin-billing-template">10. Admin Billing Template</a></li><li class="toc-level-2"><a href="#11-xac-dinh-engine-la-jinja2">11. Xác định engine là Jinja2</a></li><li class="toc-level-2"><a href="#12-doc-flag-qua-jinja2-ssti-trong-worker">12. Đọc flag qua Jinja2 SSTI trong worker</a></li><li class="toc-level-2"><a href="#13-chuoi-loi-bao-mat-trong-bai">13. Chuỗi lỗi bảo mật trong bài</a></li><li class="toc-level-2"><a href="#16-phu-luc-anh">16. Phụ lục ảnh</a></li>
     </ol>
   </nav>
     </div>
-    <aside class="scope-note">
-      <strong>Phạm vi đạo đức.</strong>
-      Nội dung mô tả kỹ thuật trong môi trường CTF/lab được cấp quyền. Không áp dụng lên hệ thống thực khi chưa có sự cho phép rõ ràng.
-    </aside>
   </main>
   <footer>
     <p>Hoang Ngoc Lam · Web Application Security · Offensive Security</p>
